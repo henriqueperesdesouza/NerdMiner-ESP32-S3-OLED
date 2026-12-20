@@ -1,233 +1,178 @@
-# NerdSoloMiner
+# NerdMiner v2 — ESP32-S3 N16R8 + OLED 0.96" SSD1306
 
-**The NerdSoloMiner v2**
+Adaptação do projeto open-source [BitMaker-hub/NerdMiner_v2](https://github.com/BitMaker-hub/NerdMiner_v2) para rodar no **ESP32-S3-WROOM-1 N16R8** (16 MB Flash / 8 MB PSRAM) com uma tela **OLED 0.96" I2C 128×64 (SSD1306)** — incluindo firmware compilado pronto para gravar, guia passo a passo em português e planejador interativo de case de papelão.
 
-This is a **free and open source project** that let you try to reach a bitcoin block with a small piece of hardware.
+> A documentação original em inglês do NerdMiner_v2 foi preservada em [README_ORIGINAL.md](README_ORIGINAL.md).
 
-The main aim of this project is to let you **learn more about minery** and to have a beautiful piece of hardware in your desktop.
+---
 
-Original project https://github.com/valerio-vaccaro/HAN
+## Principais recursos desta adaptação
 
-![image](images/bgNerdMinerV2.png)
+- **Ambiente PlatformIO dedicado `[env:ESP32-S3-N16R8-OLED]`:** configurado para 16 MB Flash QIO + 8 MB PSRAM OPI e saída Serial na porta UART/COM (`ARDUINO_USB_CDC_ON_BOOT=0`).
+- **Driver OLED `U8g2` em modo `SW_I2C` (I2C por software):** funciona de forma confiável mesmo com módulos OLED 0.96" clone que não respondem o bit de ACK no I2C por hardware do ESP32.
+- **Rotação automática de telas (dispensa botão no case e ajuda a evitar *burn-in*):**
+  - **Tela 1 (principal — 40s):** Hashrate grande em `KH/s`, `Shares` e `Best diff`.
+  - **Tela 2 (`MINING STATS` — 10s):** Hashrate, `Total MH`, `Uptime` e temperatura.
+- **Tela girada 180° (`U8G2_R2`):** pronta para montagem de cabeça para baixo dentro do case *(fácil de voltar para 0° trocando uma única linha)*.
+- **Arquivos `.bin` prontos para gravação:** disponíveis na pasta [`bin/ESP32-S3-N16R8-OLED/`](bin/ESP32-S3-N16R8-OLED/).
 
-## Requirements
+---
 
-- TTGO T-Display S3 or any supported boards (check Build tutorial 👇)
-- 3D BOX [here](3d_files/)
+## 📦 Case de Papelão DIY (Planejador Interativo)
 
-### Project description
+Não tem impressora 3D? Use o planejador interativo criado para este projeto para projetar e montar uma caixa de papelão sob medida para o seu NerdMiner:
 
-**ESP32 implementing Stratum protocol** to mine on solo pool. Pool can be changed but originally works with [public-pool.io](https://web.public-pool.io) (where Nerdminers are supported).
+👉 **[Planejador de Caixa de Papelão para NerdMiner](https://sites.google.com/view/nerdminer-caixa-de-papelao/full-page-embed)**
 
-This project was initialy developed using ESP32-S3, but currently support other boards. It uses WifiManager to modify miner settings and save them to SPIFF.
-The microMiner comes with several screens to monitor it's working procedure and also to show you network mining stats.
-Currently includes:
+> **Dicas para o case:** deixe pequenas aberturas de ventilação (o ESP32-S3 aquece um pouco minerando 24h por dia) e uma passagem para o cabo USB-C.
 
-- NerdMiner Screen > Mining data of Nerdminer
-- ClockMiner Screen > Fashion style clock miner
-- GlobalStats Screen > Global minery stats and relevant data
+---
 
-This miner is multicore and multithreads, both cores are used to mine and several threads are used to implementing stratum work and wifi stuff.
-Every time an stratum job notification is received miner update its current work to not create stale shares.
+## Materiais necessários
 
-**IMPORTANT** Miner is not seen by all standard pools due to its low share difficulty. You can check miner work remotely using specific pools specified down or seeing logs via UART.
+- 1× **ESP32-S3-WROOM-1 N16R8** (16 MB Flash / 8 MB PSRAM)
+- 1× **Tela OLED 0.96" I2C 128×64 — SSD1306** (`3.3V–5V`, endereço `0x3C`)
+- 4× fios / jumpers
+- 1× **cabo USB-C de dados** (para gravar o firmware)
+- 1× carregador USB 5V comum (para alimentação definitiva 24h)
 
-**_Current project is still in developement and more features will be added_**
+---
 
-## Build Tutorial
+## Esquema de ligação (Pinout)
 
-### Hardware requirements
+Desconecte o cabo USB antes de fazer as ligações. Conecte os 4 pinos da tela OLED ao ESP32-S3 exatamente assim (corresponde ao arquivo [`src/drivers/devices/esp32S3Oled.h`](src/drivers/devices/esp32S3Oled.h)):
 
-- LILYGO T-Display S3 (original one) or any other supported boards
-- 3D BOX [here](3d_files/)
+| Pino no OLED | Pino no ESP32-S3 | Observação |
+| :--- | :--- | :--- |
+| **VCC** (ou VDD) | **3V3** | Use 3.3V para não enviar 5V nos pinos de dados do ESP32-S3 |
+| **GND** | **GND** | Terra comum |
+| **SDA** | **GPIO 8** | Dados I2C (`SDA_PIN`) |
+| **SCL** | **GPIO 15** | Clock I2C (`SCL_PIN`) |
 
-#### Current Supported Boards
+> **Quer usar outros pinos?** Como o driver usa `SW_I2C`, você pode escolher praticamente qualquer GPIO livre (ex.: `4`, `5`, `6`, `7`, `9`, `10`, `11`, `12`, `13`, `14`, `16`, `17`, `18`) e apenas atualizar `SDA_PIN` / `SCL_PIN` em [`src/drivers/devices/esp32S3Oled.h`](src/drivers/devices/esp32S3Oled.h).
 
-- LILYGO T-Display S3 ([Aliexpress link\*](https://s.click.aliexpress.com/e/_Ddy7739))
-- ESP32-WROOM-32, ESP32-Devkit1.. ([Aliexpress link\*](https://s.click.aliexpress.com/e/_DCzlUiX))
-- LILYGO T-QT pro ([Aliexpress link\*](https://s.click.aliexpress.com/e/_DBQIr43))
-- LILYGO T-Display 1.14 ([Aliexpress link\*](https://s.click.aliexpress.com/e/_DEqGvSJ))
-- LILYGO T-Display S3 AMOLED ([Aliexpress link\*](https://s.click.aliexpress.com/e/_DmOIK6j))
-- LILYGO T-Display S3 AMOLED Touch ([Board Info](https://www.lilygo.cc/products/t-display-s3-amoled?variant=43532279939253))
-- LILYGO T-Dongle S3 ([Aliexpress link\*](https://s.click.aliexpress.com/e/_DmQCPyj))
-- ESP32-2432S028R 2,8" ([Aliexpress link\*](https://s.click.aliexpress.com/e/_DdXkvLv) / Dev support: @nitroxgas / ⚡jadeddonald78@walletofsatoshi.com)
-- ESP32-cam ([Board Info](https://lastminuteengineers.com/getting-started-with-esp32-cam/) / Dev support: @elmo128)
-- M5-StampS3 ([Aliexpress link\*](https://s.click.aliexpress.com/e/_DevABY3) / Dev support: @gyengus)
-- Wemos Lolin S3 Mini ([Board Info](https://docs.platformio.org/en/latest/boards/espressif32/lolin_s3_mini.html))
-- Wemos Lolin S2 Mini ([Board Info](https://docs.platformio.org/en/latest/boards/espressif32/lolin_s2_mini.html))
-- Weact S3 Mini ([Board Info](https://github.com/WeActStudio/WeActStudio.ESP32S3-MINI))
-- Weact ESP32-D0WD-V3 ([Board Info](https://github.com/WeActStudio/WeActStudio.ESP32CoreBoard))
-- ESP32-S3 Devkit ([Board Info](https://docs.platformio.org/en/latest/boards/espressif32/esp32-s3-devkitm-1.html))
-- ESP32-C3 Devkit ([Board Info](https://docs.platformio.org/en/latest/boards/espressif32/esp32-c3-devkitm-1.html))
-- ESP32-C3 Super Mini ([Board Info](https://docs.platformio.org/en/latest/boards/espressif32/seeed_xiao_esp32c3.html))
-- Waveshare ESP32-S3-GEEK ([Board Info](https://www.waveshare.com/wiki/ESP32-S3-GEEK))
-- LILYGO T-HMI ([Aliexpress link\*](https://s.click.aliexpress.com/e/_oFII4s2)) / Dev support: @cosmicpsyop
-- ESP32-C3 0.42 Inch OLED ([Aliexpress link\*](https://s.click.aliexpress.com/e/_oDmT4Id) / Dev support: @mrthiti / ⚡ wallet@thiti.dev)
-- ESP32-S3 0.42 Inch OLED ([Aliexpress link\*](https://s.click.aliexpress.com/e/_oFIMUoh) / Dev support: @mrthiti / ⚡ wallet@thiti.dev)
+### Cuidados importantes de hardware
 
-\*Affiliate links
+1. **Evite estes pinos no ESP32-S3 N16R8:**
+   - **GPIO 35, 36, 37:** usados internamente pela PSRAM Octal.
+   - **GPIO 26–32:** usados pela memória Flash.
+   - **GPIO 19, 20:** USB nativa (`USB OTG`).
+   - **GPIO 43, 44:** UART0 (comunicação serial com o PC).
+   - **GPIO 0, 3, 45, 46:** pinos de *strapping*/boot (`GPIO 0` é o botão `BOOT`).
+2. **Qual porta USB-C usar (placas com duas portas):** use a porta **UART / COM** (a que **não** está escrita `USB OTG` atrás da placa) com um **cabo USB-C de dados**. Cabos só de carregamento não são reconhecidos pelo PC.
+3. **Solda obrigatória nos pinos usados:** se o seu ESP32-S3 vier sem barra de pinos soldada, **apenas encaixar os pinos na placa sem soldar não garante contato elétrico confiável**. Solde os pinos (ou ao menos os 4 fios diretamente na placa), ou prefira comprar a versão já com pinos soldados.
 
-### Flash firmware
+---
 
-#### microMiners Flashtool [Recommended]
+## Passo a passo de instalação
 
-Easyiest way to flash firmware. Build your own miner using the folowing firwmare flash tool:
+### Opção 1 — Gravação rápida pelo navegador (sem instalar nada)
 
-1. Get a TTGO T-display S3 or any other supported board
-1. Go to NM2 flasher online: https://flasher.bitronics.store/ (recommend via Google Chrome incognito mode)
+Ideal se você quer usar os pinos padrão (`SDA = 8`, `SCL = 15`), tela em `180°` e troca automática `40s / 10s`.
 
-#### Standard tool
+1. Conecte o ESP32-S3 na porta **UART/COM** do PC usando um cabo USB-C de dados.
+2. Baixe o arquivo [`bin/ESP32-S3-N16R8-OLED/ESP32-S3-N16R8-OLED_factory_0x0000.bin`](bin/ESP32-S3-N16R8-OLED/ESP32-S3-N16R8-OLED_factory_0x0000.bin).
+3. Abra o [ESPtool Web](https://espressif.github.io/esptool-js/) no Chrome, Edge ou Brave.
+4. Clique em **Connect**, escolha a porta serial do ESP32-S3 (ex.: `COM3` / `CH343`).
+5. Em **Flash Address**, digite `0x0000` e selecione o arquivo `ESP32-S3-N16R8-OLED_factory_0x0000.bin`.
+6. Clique em **Program** e aguarde finalizar. Ao terminar, reinicie a placa no botão `RST` (ou desligue e ligue o USB).
 
-Create your own miner using the online firwmare flash tool **ESPtool** and one of the **binary files** that you will find in the `bin` folder.
-If you want you can compile the entire project using Arduino, PlatformIO or Expressif IDF.
+*(Para apenas atualizar um dispositivo já gravado mantendo as configurações salvas, use `ESP32-S3-N16R8-OLED_firmware_0x10000.bin` no endereço `0x10000`.)*
 
-1. Get a TTGO T-display S3 or any supported board
-1. Download this repository
-1. Go to ESPtool online: https://espressif.github.io/esptool-js/
-1. Load the firmware with the binary from one of the sub-folders of `bin` corresponding to your board.
-1. Plug your board and select each file from the sub-folder (`.bin` files).
+---
 
-### Update firmware
+### Opção 2 — Compilar e gravar via PlatformIO (para personalizar)
 
-Update NerdMiner firmware following same flashing steps but only using the file 0x10000_firmware.bin.
+Use esta opção se quiser mudar os pinos I2C, voltar a tela para `0°` ou alterar o tempo de troca das telas.
 
-#### Build troubleshooting
+1. **Clone este repositório:**
+   ```bash
+   git clone https://github.com/henriqueperesdesouza/NerdMiner-ESP32-S3-OLED.git
+   cd NerdMiner-ESP32-S3-OLED
+   ```
+2. **Instale o PlatformIO CLI** (recomendado Python 3.11–3.13):
+   ```bash
+   pip install platformio
+   ```
+   *(Ou use a extensão **PlatformIO IDE** no VS Code.)*
+3. **Compile e grave no ESP32-S3** (conectado na porta UART/COM):
+   ```bash
+   pio run -e ESP32-S3-N16R8-OLED -t upload
+   ```
+   *(Se quiser especificar a porta manualmente no Windows: adicione `--upload-port COM3`.)*
 
-1. Online [ESP Tool](https://espressif.github.io/esptool-js/) works with chrome, chromium, brave
-1. ESPtool recommendations: use 115200bps
-1. Build errors > If during firmware download upload stops, it's recommended to enter the board in boot mode. Unplug cable, hold right bottom button and then plug cable. Try programming
-1. In extreme case you can "Erase all flash" on ESPtool to clean all current configuration before uploading firmware. There has been cases that experimented Wifi failures until this was made.
-1. In case of ESP32-WROOM Boards, could be necessary to put your board on boot mode. Hold boot button, press reset button and then program.
+#### Personalizações rápidas
 
-## NerdMiner configuration
+| O que mudar | Arquivo | Onde editar |
+| :--- | :--- | :--- |
+| Pinos `SDA` / `SCL` | [`src/drivers/devices/esp32S3Oled.h`](src/drivers/devices/esp32S3Oled.h) | Altere `#define SDA_PIN 8` e `#define SCL_PIN 15` |
+| Rotação da tela (`180°` ↔ `0°`) | [`src/drivers/displays/ssd1306DisplayDriver.cpp`](src/drivers/displays/ssd1306DisplayDriver.cpp) | Troque `U8G2_R2` (180°) por `U8G2_R0` (0°) |
+| Tempo de cada tela | [`src/drivers/displays/ssd1306DisplayDriver.cpp`](src/drivers/displays/ssd1306DisplayDriver.cpp) | Altere `SCREEN1_DURATION_MS` (`40000UL`) e `SCREEN2_DURATION_MS` (`10000UL`) |
 
-After programming, you will only need to setup your Wifi and BTC address.
+> Atualizar o firmware pelo PlatformIO **não apaga** o Wi-Fi nem a carteira Bitcoin já salvos na placa.
 
-Note: when BTC address of your selected wallet is not provided, mining will not be started.
+---
 
-#### Wifi Accesspoint
+## Configuração inicial (Carteira Bitcoin + Wi-Fi + Pool)
 
+Assim que gravar, a tela OLED exibirá **`NERD MINER`** e depois **`SETUP MODE`**.
 
-1. Connect to NerdMinerAP
-   - AP: NerdMinerAP
-   - PASS: MineYourCoins
-1. Set up your Wifi Network
-1. Add your BTC address
-1. Change the password if needed
+### 1. Criar ou copiar seu endereço público Bitcoin
 
-   - If you are using public-pool.io and you want to set a custom name to your worker you can append a string with format _.yourworkername_ to the address
+> **Segurança:** **nunca** informe suas 12 ou 24 palavras-semente (*seed phrase*) no NerdMiner ou em qualquer site. Use apenas o **endereço público de recebimento** (`bc1q...`, `1...` ou `3...`).
 
+Se ainda não tiver uma carteira própria:
+1. Instale um app de carteira Bitcoin (ex.: **BlueWallet** no Android/iOS).
+2. Crie uma nova carteira Bitcoin e anote as **12 palavras** em um papel seguro (sem tirar print).
+3. Toque em **Receber** e copie o endereço público que começa com **`bc1q...`**.
 
-#### SD card (if available)
+### 2. Conectar no Wi-Fi de configuração do NerdMiner
 
-1. Format a SD card using Fat32.
-1. Create a file named "config.json" in your card's root, containing the the following structure. Adjust the settings to your needs:
-```
-{
-  "SSID": "myWifiSSID",
-  "WifiPW": "myWifiPassword",
-  "PoolUrl": "public-pool.io",
-  "PoolPort": 3333,
-  "PoolPassword": "x",
-  "BtcWallet": "walletID",
-  "Timezone": 2,
-  "SaveStats": false
-}
-```
+> O ESP32-S3 conecta apenas em redes Wi-Fi **2.4 GHz** (não enxerga 5 GHz).
 
-1. Insert the SD card.
-1. Hold down the "reset configurations" button as described below to reset the configurations and/or boot without settings in your nvmemory.
-1. Power down to remove the SD card. It is not needed for mining.
+1. No celular, conecte na rede Wi-Fi:
+   - **Rede:** `NerdMinerAP`
+   - **Senha:** `MineYourCoins`
+2. O portal cativo costuma abrir sozinho. Se não abrir, acesse no navegador: **`http://192.168.4.1`**.
+3. Toque em **Configure WiFi** e preencha:
 
-#### Pool selection
+| Campo | Valor recomendado |
+| :--- | :--- |
+| **SSID** | Nome do seu Wi-Fi **2.4 GHz** |
+| **Password** | Senha do seu Wi-Fi |
+| **Pool URL** | `pool.nerdminers.org` |
+| **Pool Port** | `3333` |
+| **Pool Password** | `x` |
+| **Your BTC address** | Seu endereço `bc1q...` *(opcional: adicione `.esp32` no final para identificar o aparelho)* |
+| **TimeZone from UTC** | `-3` (horário de Brasília) |
+| **Save mining statistics** | Marque se quiser manter as estatísticas salvas ao desligar |
 
-Recommended low difficulty share pools:
+4. Clique em **Save**. O ESP32-S3 vai reiniciar, conectar ao Wi-Fi e começar a minerar!
 
-| Pool URL          | Port  | Web URL                    | Status                                                             |
-| ----------------- | ----- | -------------------------- | ------------------------------------------------------------------ |
-| public-pool.io    | 3333 | https://web.public-pool.io | Open Source Solo Bitcoin Mining Pool supporting open source miners |
-| pool.nerdminers.org    | 3333  | https://nerdminers.org     | The official Nerdminer pool site - Mantained by @golden-guy |
-| pool.nerdminer.io | 3333  | https://nerdminer.io       | Mantained by CHMEX                                                 |
-| pool.pyblock.xyz  | 3333  | https://pool.pyblock.xyz/  | Mantained by curly60e                                              |
-| pool.sethforprivacy.com  | 3333  | https://pool.sethforprivacy.com/  | Mantained by @sethforprivacy - public-pool fork      |
-| pool.stompi.de  | 3333  | http://web.stompi.de  | Mantained by @odinstar - public-pool fork      |
-|pool.solomining.de| 3333  | https://pool.solomining.de/ | Mantained by https://x.com/solo_mining |
+> **Por que `pool.nerdminers.org:3333`?** Pools genéricas como `public-pool.io` costumam rejeitar a dificuldade baixa gerada por placas ESP32. A `pool.nerdminers.org` foi feita especialmente para NerdMiners.
 
-Other standard pools not compatible with low difficulty share:
+### 3. Uso no dia a dia
 
-| Pool URL                 | Port | Web URL                                   |
-| ------------------------ | ---- | ----------------------------------------- |
-| solo.ckpool.org          | 3333 | https://solo.ckpool.org/                  |
-| btc.zsolo.bid            | 6057 | https://zsolo.bid/en/btc-solo-mining-pool |
-| eu.stratum.slushpool.com | 3333 | https://braiins.com/pool                  |
+- **Acompanhar pela web:** acesse [pool.nerdminers.org](https://pool.nerdminers.org) e busque pelo seu endereço `bc1q...` (sem o sufixo `.esp32`).
+- **Botão `BOOT` na placa:**
+  - **1 clique curto:** alterna imediatamente entre Tela 1 e Tela 2.
+  - **Segurar por 5 segundos:** reseta a configuração e reabre o Wi-Fi `NerdMinerAP`.
+- **Alimentação:** depois de configurado, pode ligar o ESP32-S3 em qualquer carregador USB 5V de celular.
 
-### Buttons
+---
 
-#### One button devices:
+## Arquivos modificados/adicionados nesta adaptação
 
-- One click > change screen.
-- Double click > change screen orientation.
-- Tripple click > turn the screen off and on again.
-- Hold 5 seconds > **reset the configurations and reboot** your NerdMiner.
+- [`platformio.ini`](platformio.ini) — novo ambiente `[env:ESP32-S3-N16R8-OLED]`
+- [`src/drivers/devices/device.h`](src/drivers/devices/device.h) — registro da macro `ESP32_S3_OLED`
+- [`src/drivers/devices/esp32S3Oled.h`](src/drivers/devices/esp32S3Oled.h) — definição de pinos (`SDA_PIN 8`, `SCL_PIN 15`, `PIN_BUTTON_1 0`) e driver `OLED_SSD1306_128X64_DISPLAY`
+- [`src/drivers/displays/ssd1306DisplayDriver.cpp`](src/drivers/displays/ssd1306DisplayDriver.cpp) — driver `SW_I2C`, rotação `180°` (`U8G2_R2`) e alternância automática `40s / 10s`
+- [`bin/ESP32-S3-N16R8-OLED/`](bin/ESP32-S3-N16R8-OLED/) — binários compilados prontos (`factory_0x0000.bin` e `firmware_0x10000.bin`)
+- [`README_ORIGINAL.md`](README_ORIGINAL.md) — README original do repositório base
 
-#### Two button devices:
+---
 
-With the USB-C port to the right:
+## Créditos
 
-**TOP BUTTON**
-
-- One click > change screen.
-- Hold 5 seconds > top right button to **reset the configurations and reboot** your NerdMiner.
-- Hold and power up > enter **configuration mode** and edit current config via Wifi. You could change your settings or verify them.
-
-**BOTTOM BUTTON**
-
-- One Click > turn the screen off and on again
-- Double click > change orientation (default is USB-C to the right)
-
-#### Build video
-
-[![Ver video aquí](https://img.youtube.com/vi/POUT2R_opDs/0.jpg)](https://youtu.be/POUT2R_opDs)
-
-## Developers
-
-### Project guidelines
-
-- Current project was adapted to work with PlatformIO
-- Current project works with ESP32-S3 and ESP32-wroom.
-- Partition squeme should be build as huge app
-- All libraries needed shown on platform.ini
-
-### Job done
-
-- [x] Move project to platformIO
-- [x] Bug rectangle on screen when 1milion shares
-- [x] Bug memory leaks
-- [x] Bug Reboots when received JSON contains some null values
-- [x] Implement midstate sha256
-- [x] Bug Wificlient DNS unresolved on Wifi.h
-- [x] Code refactoring
-- [x] Add blockHeight to screen
-- [x] Add clock to show current time
-- [x] Add new screen with global mining stats
-- [x] Add pool support for low difficulty miners
-- [x] Add best difficulty on miner screen
-- [x] Add suport to standard ESP32 dev-kit / ESP32-WROOM
-- [x] Code changes to support adding multiple boards
-- [x] Add support to TTGO T-display 1.14
-- [x] Add support to Amoled
-
-### In process
-
-- [ ] Create a daisy chain protocol via UART or I2C to support ESP32 hashboards
-- [ ] Create new screen like clockMiner but with BTC price
-- [ ] Add support to control BM1397
-- [ ] Add password field in web configuration form
-
-### Donations/Project contributions
-
-If you would like to contribute and help dev team with this project you can send a donation to the following LN address ⚡teamnerdminer@getalby.com⚡ or using one of the affiliate links above.
-
-If you want to order a fully assembled Nerdminer you can contribute to my job at 🛒[bitronics.store](https://bitronics.store)🛒
-
-Enjoy
+- Baseado em [BitMaker-hub/NerdMiner_v2](https://github.com/BitMaker-hub/NerdMiner_v2) e no projeto original [valerio-vaccaro/HAN](https://github.com/valerio-vaccaro/HAN).
+- Adaptação para ESP32-S3 N16R8 + OLED SSD1306, guia em português e [planejador de caixa de papelão](https://sites.google.com/view/nerdminer-caixa-de-papelao/full-page-embed) por [henriqueperesdesouza](https://github.com/henriqueperesdesouza).

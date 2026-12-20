@@ -57,6 +57,8 @@
 #include "spotpearKeychain.h"
 #elif defined(LILYGO_T3_V1)
 #include "lilygoT3V1.h"
+#elif defined(ESP32_S3_OLED)
+#include "esp32S3Oled.h"
 
 #else
 #error "No device defined"

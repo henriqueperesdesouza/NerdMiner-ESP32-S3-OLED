@@ -3,14 +3,15 @@
 
 #ifdef OLED_SSD1306_128X64_DISPLAY
 
+#include <Arduino.h>
 #include <U8g2lib.h>
 #include "monitor.h"
 
-#ifdef U8X8_HAVE_HW_I2C
-#include <Wire.h>
-#endif
+extern void switchToNextScreen();
+static const unsigned long SCREEN1_DURATION_MS = 40000UL; // Main screen (big hashrate)
+static const unsigned long SCREEN2_DURATION_MS = 10000UL; // Mining stats screen
 
-U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE);
+U8G2_SSD1306_128X64_NONAME_F_SW_I2C u8g2(U8G2_R2, /* clock=*/ SCL_PIN, /* data=*/ SDA_PIN, /* reset=*/ U8X8_PIN_NONE);
 
 void ssd1306_clearScreen(void) {
     u8g2.clearBuffer();
@@ -24,9 +25,12 @@ void serialPrint_ssd1306(unsigned long mElapsed) {
 }
 
 void ssd1306Display_Init(void) {
-  Serial.println("SSD1306 128x64 display driver initialized");
-  Wire.begin(SDA_PIN, SCL_PIN);
+  Serial.println("SSD1306 128x64 display driver initialized (SW_I2C)");
+  delay(200);
+  u8g2.setI2CAddress(0x3C << 1);
   u8g2.begin();
+  u8g2.setPowerSave(0);
+  u8g2.setContrast(255);
   u8g2.clear();
   ssd1306_clearScreen();
 }
@@ -107,7 +111,19 @@ void ssd1306Display_SetupScreen(void) {
 }
 
 void ssd1306Display_DoLedStuff(unsigned long frame) {}
-void ssd1306Display_AnimateCurrentScreen(unsigned long frame) {}
+void ssd1306Display_AnimateCurrentScreen(unsigned long frame) {
+  static unsigned long lastSwitchMs = 0;
+  unsigned long now = millis();
+  unsigned long duration = (currentDisplayDriver->current_cyclic_screen == 0)
+                               ? SCREEN1_DURATION_MS
+                               : SCREEN2_DURATION_MS;
+  if (lastSwitchMs == 0) {
+    lastSwitchMs = now;
+  } else if (now - lastSwitchMs >= duration) {
+    lastSwitchMs = now;
+    switchToNextScreen();
+  }
+}
 
 CyclicScreenFunction ssd1306DisplayCyclicScreens[] = {
     ssd1306Display_Screen1,
