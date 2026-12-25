@@ -1,30 +1,33 @@
 # NerdMiner v2 — ESP32-S3 N16R8 + OLED 0.96" SSD1306
 
-Adaptação do projeto open-source [BitMaker-hub/NerdMiner_v2](https://github.com/BitMaker-hub/NerdMiner_v2) para rodar no **ESP32-S3-WROOM-1 N16R8** (16 MB Flash / 8 MB PSRAM) com uma tela **OLED 0.96" I2C 128×64 (SSD1306)** — incluindo firmware compilado pronto para gravar, guia passo a passo em português e planejador interativo de case de papelão.
+Um **mini minerador solo de Bitcoin** feito com uma placa **ESP32-S3-WROOM-1 N16R8** e uma tela **OLED 0.96" I2C (SSD1306)** — silencioso, barato, gasta **~1 W** (como um carregador de celular) e mostra em tempo real seu *hashrate* (`KH/s`), *shares* e estatísticas direto na mesa.
 
-> A documentação original em inglês do NerdMiner_v2 foi preservada em [README_ORIGINAL.md](README_ORIGINAL.md).
+> **Sendo honesto sobre o que esperar:** ele não foi feito para ficar rico nem para competir com galpões industriais de ASICs. É um projeto DIY simples e educativo para **ver a rede Bitcoin funcionando na prática** e participar de uma loteria solo por hobby.
 
----
-
-## Principais recursos desta adaptação
-
-- **Ambiente PlatformIO dedicado `[env:ESP32-S3-N16R8-OLED]`:** configurado para 16 MB Flash QIO + 8 MB PSRAM OPI e saída Serial na porta UART/COM (`ARDUINO_USB_CDC_ON_BOOT=0`).
-- **Driver OLED `U8g2` em modo `SW_I2C` (I2C por software):** funciona de forma confiável mesmo com módulos OLED 0.96" clone que não respondem o bit de ACK no I2C por hardware do ESP32.
-- **Rotação automática de telas (dispensa botão no case e ajuda a evitar *burn-in*):**
-  - **Tela 1 (principal — 40s):** Hashrate grande em `KH/s`, `Shares` e `Best diff`.
-  - **Tela 2 (`MINING STATS` — 10s):** Hashrate, `Total MH`, `Uptime` e temperatura.
-- **Tela girada 180° (`U8G2_R2`):** pronta para montagem de cabeça para baixo dentro do case *(fácil de voltar para 0° trocando uma única linha)*.
-- **Arquivos `.bin` prontos para gravação:** disponíveis na pasta [`bin/ESP32-S3-N16R8-OLED/`](bin/ESP32-S3-N16R8-OLED/).
+Este repositório é uma adaptação em português do projeto open-source [BitMaker-hub/NerdMiner_v2](https://github.com/BitMaker-hub/NerdMiner_v2) com **firmware pronto para gravar**, uma **página interativa que explica tudo para leigos (e traz trilha técnica para quem quiser se aprofundar)** e um **planejador 3D de caixa de papelão** criado para quem não tem impressora 3D.
 
 ---
 
-## 🎓 Bitcoin para Leigos — Infográfico Interativo
+## Acesso rápido — é só clicar
 
-Quer entender (ou explicar para amigos e família) o que é **Bitcoin**, **Blockchain**, **mineração** e como o NerdMiner funciona — tudo em linguagem simples, visual e interativa?
+| O que você procura | Link direto | Resumo |
+| :--- | :--- | :--- |
+| **Página "Bitcoin para Leigos"** | **[Abrir página interativa →](https://henriqueperesdesouza.github.io/NerdMiner-ESP32-S3-OLED/)** | Explica Bitcoin, Blockchain e mineração sem jargão, com simuladores ao vivo, tutorial, quiz e trilha técnica. Só clicar — roda direto no navegador. |
+| **Planejador 3D de Caixa de Papelão** | **[Abrir planejador 3D →](https://sites.google.com/view/nerdminer-caixa-de-papelao/full-page-embed)** | Ferramenta feita para este projeto para montar um case improvisado de papelão sob medida, com visualização 3D — sem precisar de impressora 3D. |
+| **Firmware compilado (`.bin`)** | **[Baixar binários →](bin/ESP32-S3-N16R8-OLED/)** | Arquivos prontos para gravar pelo navegador em poucos minutos, sem instalar nada no PC. |
 
-👉 **[Abrir Infográfico Interativo ("Bitcoin para Leigos")](https://henriqueperesdesouza.github.io/NerdMiner-ESP32-S3-OLED/)**
+---
 
-> **O que tem lá:** **fotografias editoriais**, diagrama *Banco vs Bitcoin*, conversor de Satoshis, **Blockchain editável** para tentar fraudar um bloco ao vivo, **Simulador de Mineração SHA-256**, linha do tempo do *Halving*, comparativo *ASIC vs NerdMiner*, **tutorial prático completo** (o que comprar, como conectar no PC, como gravar sozinho ou pedir para uma IA com prompts prontos) e quiz rápido. Também funciona offline abrindo [`docs/index.html`](docs/index.html) no navegador.
+## Página Interativa: Bitcoin para Leigos (+ Trilha Técnica)
+
+Fiz uma página própria para explicar o projeto de um jeito simples, visual e interativo — útil tanto para quem nunca mexeu com Bitcoin quanto para mostrar para amigos e família o que aquela telinha está fazendo na sua mesa. **Não precisa instalar nada, é só clicar:**
+
+👉 **[Abrir "Bitcoin para Leigos" no navegador →](https://henriqueperesdesouza.github.io/NerdMiner-ESP32-S3-OLED/)**
+
+> **O que tem na página:**
+> - **Para leigos:** fotografias reais, diagrama *Banco vs Bitcoin*, escala de Satoshis, **Blockchain editável** para tentar fraudar um bloco ao vivo, **Simulador de Mineração SHA-256**, linha do tempo do *Halving*, comparativo *ASIC vs NerdMiner*, tutorial prático (com prompts prontos para pedir ajuda a uma IA) e quiz rápido.
+> - **Para quem quer se aprofundar:** nova seção **"Para se aprofundar"** com os tópicos técnicos (Double SHA-256, árvore de Merkle, UTXO, protocolo Stratum, Bitaxe, Full Node, Dual-Core/FreeRTOS e `SW_I2C` no ESP32-S3) e links gratuitos para estudar cada assunto.
+> - **Funciona offline também:** basta abrir [`docs/index.html`](docs/index.html) no navegador.
 
 ```mermaid
 flowchart LR
@@ -37,13 +40,27 @@ flowchart LR
 
 ---
 
-## 📦 Case de Papelão DIY (Planejador Interativo)
+## Case Improvisado de Papelão — Planejador 3D DIY
 
-Não tem impressora 3D? Use o planejador interativo criado para este projeto para projetar e montar uma caixa de papelão sob medida para o seu NerdMiner:
+Não tem impressora 3D? Criei um **planejador interativo de caixa de papelão** pensado justamente para montar um case improvisado, limpo e sob medida para o NerdMiner (com **visualização 3D** e cálculo das medidas para corte e dobra):
 
-👉 **[Planejador de Caixa de Papelão para NerdMiner](https://sites.google.com/view/nerdminer-caixa-de-papelao/full-page-embed)**
+👉 **[Abrir Planejador 3D de Caixa de Papelão →](https://sites.google.com/view/nerdminer-caixa-de-papelao/full-page-embed)**
 
-> **Dicas para o case:** deixe pequenas aberturas de ventilação (o ESP32-S3 aquece um pouco minerando 24h por dia) e uma passagem para o cabo USB-C.
+> **Dicas rápidas para o case:** deixe pequenas aberturas de ventilação (o ESP32-S3 fica morno rodando 24h por dia) e uma passagem firme para o cabo USB-C.
+
+---
+
+## O que foi adaptado no firmware
+
+- **Ambiente PlatformIO dedicado `[env:ESP32-S3-N16R8-OLED]`:** configurado para 16 MB Flash QIO + 8 MB PSRAM OPI e saída Serial na porta UART/COM (`ARDUINO_USB_CDC_ON_BOOT=0`).
+- **Driver OLED `U8g2` em modo `SW_I2C` (I2C por software):** funciona de forma confiável mesmo com módulos OLED 0.96" clone que não respondem o bit de ACK no I2C por hardware do ESP32.
+- **Rotação automática de telas (dispensa botão no case e ajuda a evitar *burn-in*):**
+  - **Tela 1 (principal — 40s):** Hashrate grande em `KH/s`, `Shares` e `Best diff`.
+  - **Tela 2 (`MINING STATS` — 10s):** Hashrate, `Total MH`, `Uptime` e temperatura.
+- **Tela girada 180° (`U8G2_R2`):** pronta para montagem de cabeça para baixo dentro do case *(fácil de voltar para 0° trocando uma única linha)*.
+- **Arquivos `.bin` prontos para gravação:** disponíveis na pasta [`bin/ESP32-S3-N16R8-OLED/`](bin/ESP32-S3-N16R8-OLED/).
+
+> A documentação original em inglês do NerdMiner_v2 foi preservada em [README_ORIGINAL.md](README_ORIGINAL.md).
 
 ---
 
@@ -187,7 +204,7 @@ Se ainda não tiver uma carteira própria:
 - [`src/drivers/devices/esp32S3Oled.h`](src/drivers/devices/esp32S3Oled.h) — definição de pinos (`SDA_PIN 8`, `SCL_PIN 15`, `PIN_BUTTON_1 0`) e driver `OLED_SSD1306_128X64_DISPLAY`
 - [`src/drivers/displays/ssd1306DisplayDriver.cpp`](src/drivers/displays/ssd1306DisplayDriver.cpp) — driver `SW_I2C`, rotação `180°` (`U8G2_R2`) e alternância automática `40s / 10s`
 - [`bin/ESP32-S3-N16R8-OLED/`](bin/ESP32-S3-N16R8-OLED/) — binários compilados prontos (`factory_0x0000.bin` e `firmware_0x10000.bin`)
-- [`docs/index.html`](docs/index.html) — infográfico interativo **"Bitcoin para Leigos"** (pronto para GitHub Pages)
+- [`docs/index.html`](docs/index.html) — página interativa **"Bitcoin para Leigos"** com trilha técnica **"Para se aprofundar"** (pronta para GitHub Pages)
 - [`README_ORIGINAL.md`](README_ORIGINAL.md) — README original do repositório base
 
 ---

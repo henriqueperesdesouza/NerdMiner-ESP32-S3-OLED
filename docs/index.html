@@ -1416,6 +1416,115 @@
     .quiz-score strong { font-size: 1.3rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .quiz-score .sub { font-size: 0.9rem; color: #94A3B8; margin-top: 2px; }
 
+    /* Deep-dive section */
+    .deep-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .deep-card {
+      background: var(--tile);
+      border-radius: var(--r-bento);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .deep-card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 10px 0 12px;
+      color: var(--ink);
+    }
+    .deep-topics {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .deep-topics li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 0.89rem;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+    .deep-topics li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--aqua);
+    }
+    .deep-topics li strong { color: var(--ink); font-weight: 600; }
+    .deep-links {
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      display: grid;
+      gap: 8px;
+    }
+    .deep-links-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      margin-bottom: 2px;
+    }
+    .deep-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: #FFFFFF;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background var(--t-fast) var(--ease-spring),
+                  color var(--t-fast) var(--ease-spring),
+                  transform var(--t-fast) var(--ease-spring);
+    }
+    .deep-link:hover {
+      background: var(--blue-soft);
+      color: var(--blue);
+      transform: translateX(2px);
+    }
+    .deep-link-meta {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--ink-3);
+      margin-top: 1px;
+    }
+    .deep-strip {
+      margin-top: 20px;
+      background: var(--tile);
+      border-radius: var(--r-card);
+      padding: 20px 26px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.91rem;
+      color: var(--ink-2);
+    }
+    .deep-strip .icon { color: var(--aqua); margin-top: 2px; }
+    .deep-strip strong { color: var(--ink); }
+    .deep-strip a {
+      color: var(--blue);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .deep-strip a:hover { text-decoration: underline; }
+
     /* Minimal Footer */
     footer {
       background: var(--canvas);
@@ -1439,7 +1548,7 @@
     /* Responsive */
     @media (max-width: 980px) {
       .buy-grid, .tips-4 { grid-template-columns: repeat(2, 1fr); }
-      .bento-3, .miner-grid, .wire-grid, .cta-grid { grid-template-columns: 1fr; }
+      .bento-3, .deep-grid, .miner-grid, .wire-grid, .cta-grid { grid-template-columns: 1fr; }
       .section-split { grid-template-columns: 1fr; gap: 24px; margin-bottom: 32px; }
       .chain-grid { grid-template-columns: 1fr; gap: 8px; }
       .chain-link { height: 26px; transform: rotate(90deg); }
@@ -1453,7 +1562,7 @@
       .nav-inner { padding: 0 14px; gap: 10px; }
       .brand-name { display: none; }
       .container { padding: 0 16px; }
-      .bento, .pro-card, .halving-bento, .sats-tile, .cta-tile, .quiz-tile, .quiz-score { padding: 22px; }
+      .bento, .pro-card, .halving-bento, .sats-tile, .cta-tile, .quiz-tile, .quiz-score, .deep-card, .deep-strip { padding: 22px; }
       .buy-grid, .tips-4 { grid-template-columns: 1fr; }
       .h-val { font-size: 0.68rem; }
       .oled-metric .val { font-size: 1.05rem; }
@@ -1483,6 +1592,7 @@
         <a href="#nerdminer">NerdMiner</a>
         <a href="#tutorial">Tutorial</a>
         <a href="#quiz">Quiz</a>
+        <a href="#aprofundar">Aprofundar</a>
       </div>
     </div>
   </nav>
@@ -2067,6 +2177,121 @@
             <div class="sub" id="quiz-score-msg">Responda às 3 perguntas acima para conferir o resultado.</div>
           </div>
           <button type="button" class="btn btn-glass-dark btn-sm" id="btn-quiz-reset">Refazer</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARA SE APROFUNDAR -->
+    <section class="section reveal" id="aprofundar">
+      <div class="container">
+        <div class="section-head">
+          <h2>Quer ir além? <span class="muted">Para se aprofundar.</span></h2>
+          <p>
+            Se você já pegou a base e quer entender a parte técnica por trás do Bitcoin, dos pools de mineração ou do firmware no ESP32-S3, aqui está o que pesquisar e onde estudar de graça.
+          </p>
+        </div>
+
+        <div class="deep-grid">
+          <!-- Card 1: Protocolo -->
+          <article class="deep-card">
+            <div>
+              <span class="mini-tag gold">Protocolo</span>
+              <h3>Bitcoin &amp; Criptografia</h3>
+              <ul class="deep-topics">
+                <li><strong>Cabeçalho de 80 bytes e Double SHA-256:</strong> como o minerador aplica <span class="inline-code">SHA-256</span> duas vezes sobre <span class="inline-code">merkle_root</span>, timestamp, <span class="inline-code">nBits</span> e <span class="inline-code">nonce</span>.</li>
+                <li><strong>Árvore de Merkle e modelo UTXO:</strong> como o Bitcoin valida transações sem guardar &ldquo;saldos de conta&rdquo; tradicionais.</li>
+                <li><strong>Dificuldade (<span class="inline-code">2016 blocos</span>) e SegWit (<span class="inline-code">BIP39</span>/<span class="inline-code">BIP32</span>/<span class="inline-code">BIP84</span>):</strong> como a rede mantém blocos a cada ~10 min e como as 12 palavras geram endereços <span class="inline-code">bc1q...</span>.</li>
+              </ul>
+            </div>
+            <div class="deep-links">
+              <div class="deep-links-title">Onde estudar</div>
+              <a class="deep-link" href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener noreferrer">
+                <span>Whitepaper do Bitcoin<span class="deep-link-meta">Satoshi Nakamoto, 2008 — 9 páginas</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="deep-link" href="https://learnmeabitcoin.com/" target="_blank" rel="noopener noreferrer">
+                <span>Learn Me a Bitcoin<span class="deep-link-meta">Guia técnico visual passo a passo</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="deep-link" href="https://github.com/bitcoinbook/bitcoinbook" target="_blank" rel="noopener noreferrer">
+                <span>Mastering Bitcoin<span class="deep-link-meta">Livro técnico aberto no GitHub</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="deep-link" href="https://mempool.space/" target="_blank" rel="noopener noreferrer">
+                <span>Mempool.space<span class="deep-link-meta">Blocos, taxas e dificuldade ao vivo</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 2: Mineração -->
+          <article class="deep-card">
+            <div>
+              <span class="mini-tag">Mineração</span>
+              <h3>Stratum, Pools &amp; Open-Source</h3>
+              <ul class="deep-topics">
+                <li><strong>Protocolo Stratum v1 (TCP JSON-RPC):</strong> as mensagens que o ESP32-S3 troca na porta <span class="inline-code">3333</span> (<span class="inline-code">mining.subscribe</span>, <span class="inline-code">mining.notify</span>, <span class="inline-code">mining.submit</span>).</li>
+                <li><strong>Solo Mining vs Pool tradicional (<span class="inline-code">PPS</span>/<span class="inline-code">PPLNS</span>):</strong> por que o NerdMiner usa <span class="inline-code">pool.nerdminers.org</span> e como funciona a dificuldade mínima de shares.</li>
+                <li><strong>Próximo degrau — Bitaxe e Full Node:</strong> mineradores open-source com chip ASIC real (<span class="inline-code">BM1366</span>/<span class="inline-code">BM1370</span>, ~15 W) e como rodar um nó próprio (<span class="inline-code">Bitcoin Core</span>, <span class="inline-code">Umbrel</span>, <span class="inline-code">Start9</span>).</li>
+              </ul>
+            </div>
+            <div class="deep-links">
+              <div class="deep-links-title">Onde estudar</div>
+              <a class="deep-link" href="https://stratumprotocol.org/" target="_blank" rel="noopener noreferrer">
+                <span>Stratum Protocol (v2)<span class="deep-link-meta">Arquitetura moderna de comunicação com pools</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="deep-link" href="https://github.com/benjamin-wilson/public-pool" target="_blank" rel="noopener noreferrer">
+                <span>Public Pool<span class="deep-link-meta">Servidor de mineração solo open-source</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="deep-link" href="https://bitaxe.org/" target="_blank" rel="noopener noreferrer">
+                <span>Bitaxe / OSMU<span class="deep-link-meta">Hardware minerador ASIC 100% aberto</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="deep-link" href="https://bitcoin.org/en/full-node" target="_blank" rel="noopener noreferrer">
+                <span>Bitcoin Full Node<span class="deep-link-meta">Como validar a rede por conta própria</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 3: Hardware -->
+          <article class="deep-card">
+            <div>
+              <span class="mini-tag blue">Hardware</span>
+              <h3>ESP32-S3, I2C &amp; Firmware</h3>
+              <ul class="deep-topics">
+                <li><strong>Dual-Core e FreeRTOS no ESP32-S3:</strong> divisão entre Wi-Fi/Stratum/OLED e as rotinas de hash SHA-256 nos núcleos do microcontrolador.</li>
+                <li><strong><span class="inline-code">HW_I2C</span> vs <span class="inline-code">SW_I2C</span> e biblioteca <span class="inline-code">U8g2</span>:</strong> por que módulos OLED SSD1306 clone falham no ACK do I2C por hardware e como o modo por software resolve.</li>
+                <li><strong>Memória <span class="inline-code">N16R8</span> e <span class="inline-code">PlatformIO</span>:</strong> mapa de GPIOs livres (fora de <span class="inline-code">35–37</span> da PSRAM OPI) e como customizar pinos, telas e rotação (<span class="inline-code">U8G2_R0</span>–<span class="inline-code">R3</span>).</li>
+              </ul>
+            </div>
+            <div class="deep-links">
+              <div class="deep-links-title">Onde estudar</div>
+              <a class="deep-link" href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/" target="_blank" rel="noopener noreferrer">
+                <span>Docs Espressif ESP32-S3<span class="deep-link-meta">Pinout, hardware SHA e arquitetura</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="deep-link" href="https://github.com/BitMaker-hub/NerdMiner_v2" target="_blank" rel="noopener noreferrer">
+                <span>NerdMiner_v2 oficial<span class="deep-link-meta">Código-fonte base do firmware</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="deep-link" href="https://github.com/olikraus/u8g2/wiki" target="_blank" rel="noopener noreferrer">
+                <span>Wiki da U8g2<span class="deep-link-meta">Drivers OLED, fontes e rotação</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="deep-link" href="https://docs.platformio.org/" target="_blank" rel="noopener noreferrer">
+                <span>PlatformIO Docs<span class="deep-link-meta">Ambientes, flags de build e upload</span></span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="deep-strip">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <div><strong>Dica prática de estudo:</strong> abra o <a href="https://mempool.space/" target="_blank" rel="noopener noreferrer">mempool.space</a> lado a lado com o <a href="https://learnmeabitcoin.com/" target="_blank" rel="noopener noreferrer">Learn Me a Bitcoin</a> para acompanhar blocos reais sendo minerados enquanto lê como funcionam cabeçalho, <span class="inline-code">nBits</span> e ajuste de dificuldade.</div>
         </div>
       </div>
     </section>
