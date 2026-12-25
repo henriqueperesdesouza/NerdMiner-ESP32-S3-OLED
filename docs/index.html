@@ -3,72 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bitcoin para Leigos + Tutorial NerdMiner ESP32-S3</title>
-  <meta name="description" content="Guia visual moderno e interativo com 3D explicando Bitcoin, Blockchain, Mineração e um tutorial completo passo a passo para montar seu NerdMiner ESP32-S3 sozinho ou com IA." />
+  <title>Bitcoin para Leigos — Guia Visual &amp; NerdMiner ESP32-S3</title>
+  <meta name="description" content="Guia visual limpo e interativo explicando Bitcoin, Blockchain, Mineração e um tutorial completo para montar seu NerdMiner ESP32-S3 sozinho ou com IA." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <style>
     /* ========================================================================
-       Modern Clean Aqua / Blue / Yellow System + Deep Ocean 3D Showcase
+       Design System — Apple / Awwwards Clean Tonal Bento
+       Pure canvas + soft ice tiles (zero box-inside-box borders)
+       Palette: Aqua (#0D9488/#14B8A6) + Clean Blue (#0071E3/#0EA5E9) + Gold (#F5B700)
        ======================================================================== */
     :root {
-      --bg: #F3F8F9;
-      --bg-alt: #E9F2F4;
-      --surface: #FAFEFF;
-      --ocean: #071A24;
-      --ocean-2: #0B2533;
-      --ocean-3: #103245;
+      --canvas: #FFFFFF;
+      --tile: #F3F7F9;
+      --tile-hover: #EAF1F5;
+      --pro-dark: #0B1218;
+      --pro-dark-2: #121D26;
 
-      --ink: #0B222E;
-      --ink-muted: #42606F;
-      --ink-soft: #668392;
-      --line: rgba(7, 26, 36, 0.09);
-      --line-strong: rgba(7, 26, 36, 0.16);
+      --ink: #0F172A;
+      --ink-2: #526575;
+      --ink-3: #7B8F9E;
+      --hairline: rgba(15, 23, 42, 0.07);
+      --hairline-strong: rgba(15, 23, 42, 0.14);
 
-      --light: #F0F9FA;
-      --light-muted: rgba(240, 249, 250, 0.72);
-      --light-soft: rgba(240, 249, 250, 0.48);
-      --light-line: rgba(240, 249, 250, 0.11);
-
-      /* Palette: Verde-água + Azul + toque cirúrgico de Amarelo */
       --aqua: #0D9488;
       --aqua-mid: #14B8A6;
-      --aqua-bright: #2DD4BF;
-      --aqua-tint: rgba(20, 184, 166, 0.10);
+      --aqua-soft: rgba(20, 184, 166, 0.10);
+      --blue: #0071E3;
+      --blue-hover: #0062C4;
+      --blue-soft: rgba(0, 113, 227, 0.08);
+      --gold: #F5B700;
+      --gold-soft: rgba(245, 183, 0, 0.15);
+      --gold-ink: #9A6700;
 
-      --blue: #0284C7;
-      --blue-bright: #38BDF8;
-      --blue-tint: rgba(2, 132, 199, 0.09);
-
-      --sun: #EAB308;
-      --sun-bright: #FACC15;
-      --sun-tint: rgba(234, 179, 8, 0.14);
-
-      /* Semantic states */
       --ok: #0F766E;
       --ok-bg: #E6F7F5;
-      --ok-line: rgba(15, 118, 110, 0.28);
-      --err: #DC2626;
-      --err-bg: #FEF2F2;
-      --err-line: rgba(220, 38, 38, 0.28);
+      --err: #D92D20;
+      --err-bg: #FEF3F2;
 
-      --font-display: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-      --shadow-sm: 0 2px 6px rgba(7, 26, 36, 0.04);
-      --shadow-md: 0 12px 32px -16px rgba(7, 26, 36, 0.14), 0 2px 6px rgba(7, 26, 36, 0.04);
-      --shadow-lg: 0 24px 56px -22px rgba(7, 26, 36, 0.20), 0 4px 12px rgba(7, 26, 36, 0.05);
+      --r-bento: 26px;
+      --r-card: 20px;
+      --r-pill: 980px;
 
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 22px;
-
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
       --t-fast: 180ms;
-      --t-med: 280ms;
+      --t-med: 320ms;
     }
 
     *, *::before, *::after {
@@ -82,11 +66,12 @@
 
     body {
       margin: 0;
-      font-family: var(--font-body);
+      font-family: var(--font-sans);
+      background: var(--canvas);
       color: var(--ink);
-      background: var(--bg);
-      line-height: 1.65;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
       overflow-x: hidden;
     }
 
@@ -95,34 +80,35 @@
       outline-offset: 3px;
     }
 
-    /* Scroll progress rule */
+    /* Ultra-thin scroll progress bar */
     #progress-bar {
       position: fixed;
       top: 0;
       left: 0;
-      height: 3px;
+      height: 2px;
       width: 0%;
-      background: linear-gradient(90deg, var(--aqua-bright), var(--blue-bright), var(--sun-bright));
-      z-index: 150;
+      background: linear-gradient(90deg, var(--blue), var(--aqua-mid));
+      z-index: 200;
       transition: width 80ms linear;
     }
 
-    /* Sticky glass navbar */
-    .top-nav {
+    /* Apple Liquid-Glass Sticky Nav */
+    .nav {
       position: sticky;
       top: 0;
-      z-index: 120;
-      background: rgba(7, 26, 36, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--light-line);
+      z-index: 150;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--hairline);
     }
 
-    .top-nav-inner {
-      max-width: 1160px;
+    .nav-inner {
+      max-width: 1120px;
+      height: 100%;
       margin: 0 auto;
       padding: 0 24px;
-      height: 64px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -132,68 +118,56 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       text-decoration: none;
-      color: var(--light);
-      font-family: var(--font-display);
+      color: var(--ink);
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
 
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--aqua-mid), var(--blue));
-      color: var(--light);
+    .brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--canvas);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--font-display);
+      font-size: 0.74rem;
       font-weight: 800;
-      font-size: 0.9rem;
-      box-shadow: 0 6px 16px -6px rgba(45, 212, 191, 0.65);
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       overflow-x: auto;
       scrollbar-width: none;
     }
 
-    .nav-links::-webkit-scrollbar {
-      display: none;
-    }
+    .nav-links::-webkit-scrollbar { display: none; }
 
     .nav-links a {
       text-decoration: none;
-      color: var(--light-muted);
-      font-size: 0.84rem;
+      color: var(--ink-2);
+      font-size: 0.82rem;
       font-weight: 500;
-      padding: 8px 12px;
-      min-height: 40px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: var(--r-pill);
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
-      transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+      transition: background var(--t-fast) var(--ease-spring), color var(--t-fast) var(--ease-spring);
     }
 
-    .nav-links a:hover,
-    .nav-links a.active {
-      color: var(--light);
-      background: rgba(45, 212, 191, 0.14);
-    }
+    .nav-links a:hover { color: var(--ink); background: rgba(15, 23, 42, 0.045); }
+    .nav-links a.active { color: var(--ink); background: rgba(15, 23, 42, 0.08); font-weight: 600; }
 
-    .nav-links a.active {
-      box-shadow: inset 0 -2px 0 var(--aqua-bright);
-    }
-
-    /* Icons */
+    /* Shared icons */
     .icon {
       width: 18px;
       height: 18px;
@@ -204,136 +178,82 @@
       stroke-linejoin: round;
       flex-shrink: 0;
     }
-
     .icon-sm { width: 15px; height: 15px; }
     .icon-lg { width: 22px; height: 22px; }
 
-    /* Container */
+    /* Layout container */
     .container {
-      max-width: 1160px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* ========================================================================
-       HERO — Deep Ocean with Live Three.js 3D Scene
-       ======================================================================== */
-    .hero-band {
-      position: relative;
+    .section {
+      padding: 96px 0;
+      scroll-margin-top: 56px;
+    }
+
+    .section-soft {
+      background: var(--tile);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px) scale(0.99);
+      transition: opacity 640ms var(--ease-spring), transform 640ms var(--ease-spring);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Apple-style centered hero + seamless borderless Three.js 3D sculpture */
+    .hero {
+      padding: 76px 0 36px;
+      text-align: center;
       background:
-        radial-gradient(60% 70% at 78% 42%, rgba(20, 184, 166, 0.22), transparent 68%),
-        radial-gradient(50% 60% at 15% 15%, rgba(2, 132, 199, 0.20), transparent 70%),
-        radial-gradient(25% 30% at 76% 52%, rgba(250, 204, 21, 0.10), transparent 72%),
-        var(--ocean);
-      color: var(--light);
-      overflow: hidden;
-      border-bottom: 1px solid rgba(45, 212, 191, 0.18);
+        radial-gradient(60% 55% at 50% 68%, rgba(20, 184, 166, 0.09), transparent 72%),
+        radial-gradient(45% 45% at 62% 58%, rgba(14, 165, 233, 0.07), transparent 70%),
+        var(--canvas);
     }
 
-    .hero-grid {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      gap: 40px;
-      align-items: center;
-      padding: 64px 0 72px;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--aqua-bright);
-      background: rgba(45, 212, 191, 0.10);
-      border: 1px solid rgba(45, 212, 191, 0.28);
-      border-radius: 999px;
-      padding: 6px 14px;
-      margin-bottom: 22px;
-    }
-
-    .hero-badge .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--sun-bright);
-      box-shadow: 0 0 10px var(--sun-bright);
-    }
-
-    h1 {
-      font-family: var(--font-display);
-      font-size: clamp(2.4rem, 5.2vw, 4.1rem);
-      font-weight: 800;
-      line-height: 1.04;
-      letter-spacing: -0.035em;
-      margin: 0 0 20px;
-      color: var(--light);
-    }
-
-    .grad-text {
-      background: linear-gradient(120deg, var(--aqua-bright) 0%, var(--blue-bright) 60%, var(--sun-bright) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    .hero h1 {
+      font-size: clamp(2.7rem, 6.4vw, 4.8rem);
+      font-weight: 700;
+      line-height: 1.03;
+      letter-spacing: -0.045em;
+      margin: 0 auto 18px;
+      max-width: 15ch;
+      color: var(--ink);
     }
 
     .hero-sub {
-      font-size: 1.05rem;
-      color: var(--light-muted);
-      max-width: 54ch;
-      margin: 0 0 28px;
-      line-height: 1.65;
+      font-size: clamp(1.02rem, 1.8vw, 1.24rem);
+      font-weight: 400;
+      color: var(--ink-2);
+      letter-spacing: -0.015em;
+      max-width: 52ch;
+      margin: 0 auto 28px;
+      line-height: 1.5;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 12px;
+      margin-bottom: 12px;
     }
 
-    .hero-stats {
-      margin-top: 38px;
-      padding-top: 24px;
-      border-top: 1px solid var(--light-line);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 28px;
-    }
-
-    .hero-stat .val {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--light);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-stat .val.sun {
-      color: var(--sun-bright);
-    }
-
-    .hero-stat .lbl {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--light-soft);
-      margin-top: 2px;
-    }
-
-    /* 3D Canvas Stage */
-    .stage-3d {
+    /* Seamless 3D Sculpture — zero frame, zero HUD clutter */
+    .hero-3d-wrap {
       position: relative;
-      height: 410px;
-      border-radius: var(--radius-lg);
-      border: 1px solid rgba(45, 212, 191, 0.22);
-      background: radial-gradient(circle at 50% 48%, rgba(20, 184, 166, 0.12), rgba(7, 26, 36, 0.55) 75%);
-      overflow: hidden;
-      box-shadow: 0 30px 70px -24px rgba(0, 0, 0, 0.55);
+      width: 100%;
+      max-width: 1080px;
+      height: 360px;
+      margin: 8px auto 0;
     }
 
     #hero-canvas {
@@ -343,327 +263,238 @@
       cursor: grab;
     }
 
-    #hero-canvas:active {
-      cursor: grabbing;
+    #hero-canvas:active { cursor: grabbing; }
+
+    .hero-hint {
+      font-size: 0.78rem;
+      color: var(--ink-3);
+      margin-top: -6px;
+      letter-spacing: -0.01em;
     }
 
-    .stage-hud {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(240, 249, 250, 0.58);
-    }
-
-    /* Buttons */
+    /* Full-pill buttons (Apple / X style) */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font-family: var(--font-body);
-      font-size: 0.9rem;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
       font-weight: 600;
-      padding: 12px 20px;
+      letter-spacing: -0.01em;
+      padding: 12px 22px;
       min-height: 44px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
+      border-radius: var(--r-pill);
+      border: none;
       cursor: pointer;
       text-decoration: none;
-      transition: transform var(--t-fast) var(--ease),
-                  box-shadow var(--t-fast) var(--ease),
-                  background var(--t-fast) var(--ease),
-                  border-color var(--t-fast) var(--ease);
+      transition: transform var(--t-fast) var(--ease-spring),
+                  background var(--t-fast) var(--ease-spring),
+                  color var(--t-fast) var(--ease-spring),
+                  box-shadow var(--t-fast) var(--ease-spring);
     }
 
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-dark {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .btn-dark:hover { background: #1E293B; }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+    .btn-blue:hover { background: var(--blue-hover); }
+
+    .btn-tonal {
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--ink);
+    }
+    .btn-tonal:hover { background: rgba(15, 23, 42, 0.10); }
 
     .btn-aqua {
-      background: linear-gradient(135deg, var(--aqua-mid), var(--blue));
-      color: #F8FEFF;
-      box-shadow: 0 10px 24px -12px rgba(2, 132, 199, 0.7);
+      background: var(--aqua);
+      color: #FFFFFF;
     }
+    .btn-aqua:hover { background: #0F766E; }
 
-    .btn-aqua:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 30px -12px rgba(20, 184, 166, 0.8);
-    }
-
-    .btn-sun {
-      background: var(--sun-bright);
-      color: var(--ocean);
-    }
-
-    .btn-sun:hover {
-      background: #FDE047;
-      transform: translateY(-1px);
-    }
-
-    .btn-glass {
-      background: rgba(240, 249, 250, 0.08);
-      color: var(--light);
-      border-color: rgba(240, 249, 250, 0.18);
-    }
-
-    .btn-glass:hover {
-      background: rgba(240, 249, 250, 0.14);
-      border-color: rgba(45, 212, 191, 0.45);
-    }
-
-    .btn-outline {
-      background: var(--surface);
+    .btn-gold {
+      background: var(--gold);
       color: var(--ink);
-      border-color: var(--line-strong);
     }
+    .btn-gold:hover { background: #E5AA00; }
 
-    .btn-outline:hover {
-      border-color: var(--aqua);
-      color: var(--aqua);
-      background: var(--aqua-tint);
-    }
-
-    .btn-danger {
-      background: var(--surface);
-      color: var(--err);
-      border-color: var(--err-line);
-    }
-
-    .btn-danger:hover {
+    .btn-danger-soft {
       background: var(--err-bg);
-      border-color: var(--err);
+      color: var(--err);
     }
+    .btn-danger-soft:hover { background: #FEE4E2; }
+
+    .btn-glass-dark {
+      background: rgba(255, 255, 255, 0.10);
+      color: #F8FAFC;
+      backdrop-filter: blur(12px);
+    }
+    .btn-glass-dark:hover { background: rgba(255, 255, 255, 0.18); }
 
     .btn-sm {
-      font-size: 0.82rem;
-      padding: 8px 14px;
-      min-height: 40px;
+      font-size: 0.84rem;
+      padding: 8px 16px;
+      min-height: 38px;
     }
 
-    /* Sections */
-    .section {
-      padding: 84px 0;
-      scroll-margin-top: 64px;
-    }
-
-    .section-alt {
-      background: var(--bg-alt);
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 540ms var(--ease), transform 540ms var(--ease);
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
+    /* Section Headings (Apple Keynote two-tone rhythm) */
     .section-head {
-      max-width: 700px;
-      margin-bottom: 40px;
+      max-width: 720px;
+      margin-bottom: 48px;
     }
 
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--aqua);
-      margin-bottom: 12px;
-    }
-
-    .kicker::before {
-      content: "";
-      width: 20px;
-      height: 2px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, var(--aqua-mid), var(--blue));
-    }
-
-    h2 {
-      font-family: var(--font-display);
-      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    .section-head h2 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
       font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.038em;
+      line-height: 1.08;
       margin: 0 0 14px;
       color: var(--ink);
     }
 
-    h2 .hl {
-      color: var(--blue);
+    .section-head h2 .muted {
+      color: var(--ink-3);
     }
 
-    .lead {
-      font-size: 1.03rem;
-      color: var(--ink-muted);
+    .section-head p {
+      font-size: 1.06rem;
+      color: var(--ink-2);
       margin: 0;
-      max-width: 62ch;
+      max-width: 58ch;
+      letter-spacing: -0.01em;
     }
 
-    .lead strong {
-      color: var(--ink);
+    .section-head strong { color: var(--ink); font-weight: 600; }
+
+    /* Tonal Bento Tile (borderless Apple surface) */
+    .bento {
+      background: var(--tile);
+      border-radius: var(--r-bento);
+      padding: 36px;
     }
 
-    /* Clean Cards & 3D Tilt */
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      padding: 28px;
+    .section-soft .bento {
+      background: var(--canvas);
     }
 
-    .tilt-card {
-      transform-style: preserve-3d;
-      will-change: transform;
-      transition: transform 200ms var(--ease), box-shadow 220ms var(--ease), border-color 200ms var(--ease);
-    }
-
-    .callout {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 16px 20px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.08), rgba(2, 132, 199, 0.06));
-      border: 1px solid rgba(20, 184, 166, 0.24);
-      margin-bottom: 28px;
-      max-width: 820px;
-    }
-
-    .callout .icon {
-      color: var(--aqua);
-      margin-top: 2px;
-    }
-
-    .callout p {
-      margin: 0;
-      font-size: 0.95rem;
-      color: var(--ink-muted);
-    }
-
-    .callout strong {
-      color: var(--ink);
-    }
-
-    /* Segmented toggle */
-    .segmented {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 4px;
+    /* Sliding iOS Segmented Control */
+    .seg-control {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(15, 23, 42, 0.06);
+      border-radius: var(--r-pill);
       padding: 4px;
-      background: var(--bg-alt);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      margin-bottom: 22px;
+      margin-bottom: 28px;
+      min-width: min(100%, 380px);
     }
 
-    .seg-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-body);
-      font-size: 0.86rem;
-      font-weight: 600;
-      padding: 9px 16px;
-      min-height: 40px;
-      border-radius: 7px;
+    .seg-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      background: #FFFFFF;
+      border-radius: var(--r-pill);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform var(--t-med) var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .seg-control[data-active="1"] .seg-thumb {
+      transform: translateX(100%);
+    }
+
+    .seg-control button {
+      position: relative;
+      z-index: 1;
       border: none;
       background: transparent;
-      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      padding: 9px 18px;
+      min-height: 38px;
+      border-radius: var(--r-pill);
       cursor: pointer;
-      transition: all var(--t-fast) var(--ease);
+      white-space: nowrap;
+      transition: color var(--t-fast) var(--ease-spring);
     }
 
-    .seg-btn:hover { color: var(--ink); }
+    .seg-control button[aria-selected="true"] { color: var(--ink); }
 
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 2px 8px rgba(7, 26, 36, 0.08);
-    }
-
-    .diagram-stage {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 28px 20px;
+    /* Flow diagram stage */
+    .flow-stage {
+      background: #FFFFFF;
+      border-radius: var(--r-card);
+      padding: 32px 20px;
       overflow-x: auto;
     }
 
-    .diagram-stage svg {
+    .section-soft .flow-stage { background: var(--tile); }
+
+    .flow-stage svg {
       width: 100%;
+      max-width: 780px;
       height: auto;
-      max-width: 820px;
-      margin: 0 auto;
       display: block;
+      margin: 0 auto;
     }
 
-    @keyframes flowDash {
+    @keyframes signalFlow {
       from { stroke-dashoffset: 24; }
       to { stroke-dashoffset: 0; }
     }
 
-    .signal-line {
+    .signal-dash {
       stroke-dasharray: 5 7;
-      animation: flowDash 1.2s linear infinite;
+      animation: signalFlow 1.25s linear infinite;
     }
 
-    .diagram-caption {
-      margin: 14px auto 0;
-      font-size: 0.92rem;
-      color: var(--ink-muted);
+    .flow-caption {
+      margin: 18px auto 0;
+      font-size: 0.94rem;
+      color: var(--ink-2);
       text-align: center;
-      max-width: 64ch;
+      max-width: 58ch;
     }
 
     .hidden { display: none !important; }
 
-    /* 3-col concept grid */
-    .grid-3 {
+    /* Concept bento row */
+    .bento-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 20px;
-      margin-top: 28px;
+      margin-top: 20px;
     }
 
-    .concept-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-md);
-      padding: 24px;
-      cursor: pointer;
+    .concept-tile {
+      background: var(--tile);
+      border: none;
+      border-radius: var(--r-bento);
+      padding: 28px;
       text-align: left;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      transition: transform var(--t-med) var(--ease-spring), background var(--t-fast) var(--ease-spring);
     }
 
-    .concept-card:hover {
-      border-color: rgba(20, 184, 166, 0.45);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .concept-card.open {
-      border-color: var(--aqua);
+    .concept-tile:hover {
+      background: var(--tile-hover);
+      transform: translateY(-3px);
     }
 
     .concept-top {
@@ -672,491 +503,461 @@
       align-items: center;
     }
 
-    .concept-icon {
+    .ico-circle {
       width: 40px;
       height: 40px;
-      border-radius: 12px;
-      background: var(--aqua-tint);
-      color: var(--aqua);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .concept-icon.blue { background: var(--blue-tint); color: var(--blue); }
-    .concept-icon.sun { background: var(--sun-tint); color: #A16207; }
-
-    .concept-plus {
-      width: 28px;
-      height: 28px;
       border-radius: 50%;
-      border: 1px solid var(--line-strong);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--ink-muted);
-      transition: transform var(--t-med) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    }
+    .ico-aqua { background: var(--aqua-soft); color: var(--aqua); }
+    .ico-blue { background: var(--blue-soft); color: var(--blue); }
+    .ico-gold { background: var(--gold-soft); color: var(--gold-ink); }
+
+    .plus-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--t-med) var(--ease-spring), background var(--t-fast) var(--ease-spring), color var(--t-fast) var(--ease-spring);
     }
 
-    .concept-card.open .concept-plus {
+    .concept-tile.open .plus-btn {
       transform: rotate(45deg);
-      color: var(--aqua);
-      border-color: var(--aqua);
+      background: var(--ink);
+      color: #FFFFFF;
     }
 
-    .concept-card h3 {
-      font-family: var(--font-display);
-      font-size: 1.15rem;
+    .concept-tile h3 {
+      font-size: 1.25rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0;
+      letter-spacing: -0.025em;
+      margin: 4px 0 0;
+      color: var(--ink);
     }
 
-    .concept-card p {
+    .concept-tile p {
       margin: 0;
-      font-size: 0.91rem;
-      color: var(--ink-muted);
+      font-size: 0.94rem;
+      color: var(--ink-2);
     }
 
-    .detail-wrap {
+    .expand-wrap {
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-rows var(--t-med) var(--ease), opacity var(--t-med) var(--ease);
+      transition: grid-template-rows var(--t-med) var(--ease-spring), opacity var(--t-med) var(--ease-spring);
     }
 
-    .concept-card.open .detail-wrap {
+    .concept-tile.open .expand-wrap {
       grid-template-rows: 1fr;
       opacity: 1;
     }
 
-    .detail-inner { overflow: hidden; }
+    .expand-inner { overflow: hidden; }
 
-    .detail-body {
-      margin-top: 6px;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-      font-size: 0.88rem;
+    .expand-body {
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .expand-body code, .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.06);
       color: var(--ink);
     }
 
-    .detail-body code {
-      font-family: var(--font-mono);
-      font-size: 0.82em;
-      background: var(--bg-alt);
-      padding: 2px 6px;
-      border-radius: 5px;
-    }
-
-    /* Satoshi slider */
-    .sats-panel {
-      margin-top: 24px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-md);
-      padding: 24px 28px;
+    /* Satoshi slider tile */
+    .sats-tile {
+      margin-top: 20px;
+      background: var(--tile);
+      border-radius: var(--r-bento);
+      padding: 28px 36px;
     }
 
     .sats-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
 
-    .sats-title {
-      font-family: var(--font-display);
-      font-size: 1.08rem;
+    .sats-head h3 {
+      font-size: 1.15rem;
       font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
     }
 
-    .sats-readout {
+    .sats-val {
       font-family: var(--font-mono);
-      font-size: 0.96rem;
+      font-size: 1rem;
       font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: var(--aqua-tint);
       color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
 
-    .sats-readout span { color: var(--aqua); }
+    .sats-val span { color: var(--aqua); }
 
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 6px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--aqua-mid), var(--blue));
+      border-radius: var(--r-pill);
+      background: rgba(15, 23, 42, 0.12);
       cursor: pointer;
     }
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: var(--surface);
-      border: 3px solid var(--aqua);
-      box-shadow: 0 3px 10px rgba(7, 26, 36, 0.25);
+      background: #FFFFFF;
+      border: none;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      transition: transform var(--t-fast) var(--ease-spring);
     }
-
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
     input[type="range"]::-moz-range-thumb {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 3px solid var(--aqua);
-      box-shadow: 0 3px 10px rgba(7, 26, 36, 0.25);
+      width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; border: none;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.24);
     }
 
     .sats-scale {
       display: flex;
       justify-content: space-between;
       font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--ink-soft);
-      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--ink-3);
+      margin-top: 10px;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Blockchain Toy */
-    .chain-toolbar {
+    /* Blockchain Lab */
+    .chain-bar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
-    .status-chip {
+    .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid;
+      padding: 8px 16px;
+      border-radius: var(--r-pill);
+      transition: all var(--t-med) var(--ease-spring);
     }
 
-    .status-chip.valid { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line); }
-    .status-chip.invalid { background: var(--err-bg); color: var(--err); border-color: var(--err-line); }
+    .status-pill.valid { background: var(--ok-bg); color: var(--ok); }
+    .status-pill.invalid { background: var(--err-bg); color: var(--err); }
 
     .chain-grid {
       display: grid;
-      grid-template-columns: 1fr 38px 1fr 38px 1fr;
+      grid-template-columns: 1fr 34px 1fr 34px 1fr;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .block-card {
-      background: var(--ok-bg);
-      border: 1px solid var(--ok-line);
-      border-top: 4px solid var(--aqua-mid);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      transition: all var(--t-med) var(--ease);
+    .block-tile {
+      background: var(--tile);
+      border-radius: var(--r-card);
+      padding: 22px;
+      transition: background var(--t-med) var(--ease-spring), box-shadow var(--t-med) var(--ease-spring);
+      box-shadow: inset 0 0 0 1.5px transparent;
     }
 
-    .block-card.invalid {
+    .block-tile.invalid {
       background: var(--err-bg);
-      border-color: var(--err-line);
-      border-top-color: var(--err);
+      box-shadow: inset 0 0 0 1.5px rgba(217, 45, 32, 0.35);
     }
 
     .block-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .block-title {
-      font-family: var(--font-display);
-      font-weight: 700;
       font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
     .block-state {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
       color: var(--ok);
     }
 
-    .block-card.invalid .block-state { color: var(--err); }
+    .block-tile.invalid .block-state { color: var(--err); }
 
-    .field { margin-bottom: 11px; }
+    .field { margin-bottom: 12px; }
     .field:last-child { margin-bottom: 0; }
 
     .field label {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 0.69rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-muted);
-      margin-bottom: 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-bottom: 6px;
     }
 
     .block-input {
       width: 100%;
-      font-family: var(--font-body);
-      font-size: 0.88rem;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
       font-weight: 500;
-      padding: 9px 12px;
+      padding: 10px 14px;
       min-height: 44px;
-      border-radius: 8px;
-      border: 1px solid var(--line-strong);
-      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--hairline-strong);
+      background: #FFFFFF;
       color: var(--ink);
+      transition: border-color var(--t-fast) var(--ease-spring), box-shadow var(--t-fast) var(--ease-spring);
     }
 
-    .block-input:focus { outline: none; border-color: var(--blue); }
+    .block-input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+    }
 
-    .hash-value {
+    .hash-pill {
       font-family: var(--font-mono);
       font-size: 0.76rem;
-      padding: 8px 10px;
-      border-radius: 7px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      color: var(--ink-muted);
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--ink-2);
       word-break: break-all;
       font-variant-numeric: tabular-nums;
     }
 
-    .hash-value.mismatch {
-      border-color: var(--err-line);
+    .hash-pill.mismatch {
       color: var(--err);
-      background: #FFF8F8;
+      background: rgba(255, 255, 255, 0.85);
     }
 
-    .chain-connector {
+    .chain-link {
       display: flex;
       justify-content: center;
       align-items: center;
       color: var(--aqua);
-      transition: color var(--t-med) var(--ease), transform var(--t-med) var(--ease);
+      transition: color var(--t-med) var(--ease-spring), transform var(--t-med) var(--ease-spring);
     }
 
-    .chain-connector.broken { color: var(--err); transform: scale(1.1); }
-
-    .chain-note {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      font-size: 0.91rem;
-      color: var(--ink-muted);
+    .chain-link.broken {
+      color: var(--err);
+      transform: scale(1.12);
     }
 
-    /* Dark OLED Mining Simulator */
-    .miner-panel {
-      background:
-        radial-gradient(60% 90% at 10% 10%, rgba(20, 184, 166, 0.14), transparent 65%),
-        radial-gradient(50% 80% at 95% 95%, rgba(2, 132, 199, 0.14), transparent 65%),
-        var(--ocean);
-      color: var(--light);
-      border-radius: var(--radius-lg);
-      padding: 32px;
-      box-shadow: var(--shadow-lg);
-      border: 1px solid rgba(45, 212, 191, 0.22);
+    .chain-caption {
+      margin-top: 20px;
+      font-size: 0.92rem;
+      color: var(--ink-2);
+    }
+
+    /* ONE Pro-Dark Hardware Bento Card — Mining Simulator */
+    .pro-card {
+      background: var(--pro-dark);
+      color: #F8FAFC;
+      border-radius: var(--r-bento);
+      padding: 40px;
+      box-shadow: 0 30px 60px -28px rgba(11, 18, 24, 0.42);
     }
 
     .miner-grid {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 28px;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 36px;
       align-items: stretch;
     }
 
-    .oled-frame {
-      background: #041017;
-      border: 1px solid rgba(45, 212, 191, 0.25);
-      border-radius: var(--radius-md);
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-    }
-
-    .oled-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--aqua-bright);
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--light-line);
-    }
-
-    .oled-dot { display: inline-flex; align-items: center; gap: 8px; }
-    .oled-dot::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--light-soft);
-    }
-    .oled-dot.running::before {
-      background: var(--sun-bright);
-      box-shadow: 0 0 12px var(--sun-bright);
-    }
-
-    .oled-candidate {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--light-soft);
-    }
-    .oled-candidate span { color: var(--light); }
-
-    .oled-hash {
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      line-height: 1.55;
-      word-break: break-all;
-      background: rgba(16, 50, 69, 0.45);
-      border: 1px solid var(--light-line);
-      border-radius: 10px;
-      padding: 16px;
-      color: var(--light-muted);
-      min-height: 76px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .prefix-ok {
-      color: var(--sun-bright);
-      background: rgba(250, 204, 21, 0.18);
-      padding: 1px 4px;
-      border-radius: 4px;
-      font-weight: 700;
-    }
-
-    .prefix-bad {
-      color: #FCA5A5;
-      font-weight: 600;
-    }
-
-    .oled-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--light-line);
-    }
-
-    .oled-metric .lbl {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--light-soft);
-    }
-
-    .oled-metric .val {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--light);
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .miner-controls {
+    .oled-screen {
+      background: #05090C;
+      border-radius: var(--r-card);
+      padding: 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 20px;
     }
 
-    .ctrl-label {
+    .oled-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #94A3B8;
+    }
+
+    .oled-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .oled-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .oled-status.running::before {
+      background: #2DD4BF;
+      box-shadow: 0 0 12px #2DD4BF;
+    }
+
+    .oled-hash {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      line-height: 1.6;
+      word-break: break-all;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      padding: 18px;
+      color: #CBD5E1;
+      min-height: 82px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zero-ok {
+      color: #FACC15;
+      background: rgba(250, 204, 21, 0.16);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .zero-bad { color: #FCA5A5; font-weight: 600; }
+
+    .oled-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .oled-metric .lbl {
+      display: block;
       font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--light-soft);
+      color: #64748B;
+      font-weight: 500;
+    }
+
+    .oled-metric .val {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #F8FAFC;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .miner-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .diff-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #94A3B8;
       margin-bottom: 10px;
     }
 
-    .diff-seg {
+    .diff-pills {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
       padding: 4px;
-      background: #041017;
-      border: 1px solid var(--light-line);
-      border-radius: 10px;
+      border-radius: var(--r-pill);
     }
 
     .diff-btn {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      padding: 10px 6px;
-      min-height: 40px;
-      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 6px;
       border: none;
+      border-radius: var(--r-pill);
       background: transparent;
-      color: var(--light-muted);
+      color: #94A3B8;
       cursor: pointer;
-      transition: all var(--t-fast) var(--ease);
+      transition: all var(--t-fast) var(--ease-spring);
     }
 
     .diff-btn.active {
-      background: rgba(45, 212, 191, 0.18);
-      color: var(--aqua-bright);
-      box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.35);
+      background: #FFFFFF;
+      color: var(--ink);
     }
 
-    .ctrl-hint {
-      font-size: 0.86rem;
-      color: var(--light-muted);
-      margin: 12px 0 0;
+    .diff-hint {
+      font-size: 0.88rem;
+      color: #94A3B8;
+      margin: 14px 0 0;
+      line-height: 1.55;
     }
 
-    .ctrl-actions { display: grid; gap: 10px; }
+    .diff-hint strong { color: #F8FAFC; }
+
+    .miner-actions { display: grid; gap: 10px; }
 
     .win-banner {
-      margin-top: 22px;
+      margin-top: 24px;
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 14px 18px;
-      border-radius: 10px;
-      background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      color: var(--light);
-      font-size: 0.93rem;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(245, 183, 0, 0.14);
+      color: #FEF3C7;
+      font-size: 0.94rem;
     }
 
-    .win-banner .icon { color: var(--sun-bright); }
-    .win-banner code { font-family: var(--font-mono); color: var(--sun-bright); font-weight: 600; }
+    .win-banner .icon { color: var(--gold); }
+    .win-banner code { font-family: var(--font-mono); color: #FACC15; font-weight: 600; }
 
-    /* Halving */
-    .halving-panel {
-      margin-top: 28px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      padding: 28px;
+    /* Halving bento */
+    .halving-bento {
+      margin-top: 20px;
+      background: var(--tile);
+      border-radius: var(--r-bento);
+      padding: 36px;
     }
 
     .halving-head {
@@ -1164,27 +965,26 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 14px;
-      margin-bottom: 26px;
+      gap: 12px;
+      margin-bottom: 30px;
     }
 
     .halving-head h3 {
-      font-family: var(--font-display);
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 700;
+      letter-spacing: -0.025em;
       margin: 0;
-      letter-spacing: -0.02em;
     }
 
-    .halving-head p { margin: 0; font-size: 0.9rem; color: var(--ink-muted); max-width: 48ch; }
+    .halving-head p { margin: 0; font-size: 0.92rem; color: var(--ink-2); max-width: 48ch; }
 
     .halving-bars {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 14px;
+      gap: 16px;
       align-items: end;
-      height: 168px;
-      border-bottom: 1px solid var(--line-strong);
+      height: 170px;
+      border-bottom: 1px solid var(--hairline-strong);
     }
 
     .h-col {
@@ -1199,120 +999,106 @@
       font-family: var(--font-mono);
       font-size: 0.78rem;
       font-weight: 600;
-      color: var(--ink-muted);
-      margin-bottom: 6px;
+      color: var(--ink-2);
+      margin-bottom: 8px;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
 
-    .h-val.current { color: #A16207; }
+    .h-val.current { color: var(--gold-ink); }
 
     .h-bar {
       width: 100%;
-      max-width: 68px;
-      border-radius: 8px 8px 0 0;
-      background: linear-gradient(180deg, rgba(20, 184, 166, 0.35), rgba(2, 132, 199, 0.16));
-      border: 1px solid rgba(20, 184, 166, 0.25);
-      border-bottom: none;
+      max-width: 64px;
+      border-radius: 10px 10px 0 0;
+      background: linear-gradient(180deg, #14B8A6, #0EA5E9);
+      opacity: 0.35;
     }
 
     .h-bar.current {
-      background: linear-gradient(180deg, var(--sun-bright), var(--sun));
-      border-color: var(--sun);
+      background: var(--gold);
+      opacity: 1;
     }
 
     .halving-years {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 14px;
+      gap: 16px;
       text-align: center;
-      margin-top: 10px;
+      margin-top: 12px;
       font-family: var(--font-mono);
       font-size: 0.78rem;
-      color: var(--ink-soft);
-      font-variant-numeric: tabular-nums;
+      color: var(--ink-3);
     }
 
     .halving-years .current { color: var(--ink); font-weight: 600; }
 
-    /* Spec table */
-    .table-wrap {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
+    /* Clean comparison table */
+    .table-bento {
+      background: var(--canvas);
+      border-radius: var(--r-bento);
+      padding: 12px 28px;
       overflow-x: auto;
     }
 
     .spec-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 560px;
+      min-width: 540px;
     }
 
     .spec-table th, .spec-table td {
-      padding: 16px 22px;
+      padding: 20px 16px;
       text-align: left;
-      border-bottom: 1px solid var(--line);
-      font-size: 0.93rem;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.94rem;
     }
 
     .spec-table tr:last-child td { border-bottom: none; }
 
     .spec-table thead th {
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-      background: var(--bg-alt);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink-3);
     }
 
-    .spec-table thead th.col-nerd {
-      color: var(--aqua);
-      background: var(--aqua-tint);
-    }
+    .spec-table thead th.col-nerd { color: var(--aqua); }
+    .spec-table td.col-metric { font-weight: 600; color: var(--ink); }
+    .spec-table td.col-asic { color: var(--ink-2); }
+    .spec-table td.col-nerd { font-weight: 600; color: var(--ink); }
+    .spec-table .mono { font-family: var(--font-mono); font-size: 0.87rem; font-variant-numeric: tabular-nums; }
 
-    .spec-table td.col-metric { font-weight: 600; }
-    .spec-table td.col-asic { color: var(--ink-muted); }
-    .spec-table td.col-nerd { background: rgba(20, 184, 166, 0.045); font-weight: 600; }
-    .spec-table .mono { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+    /* Tutorial Section */
+    .tut-block { margin-bottom: 44px; }
+    .tut-block:last-child { margin-bottom: 0; }
 
-    /* ========================================================================
-       TUTORIAL SECTION — Buy, Connect, Flash Solo vs Ask AI + Tips
-       ======================================================================== */
-    .tutorial-step {
-      margin-bottom: 36px;
-    }
-
-    .step-header {
+    .tut-head {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
-    .step-num {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--aqua-mid), var(--blue));
-      color: #F8FEFF;
-      font-family: var(--font-display);
+    .tut-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 0.82rem;
       font-weight: 700;
-      font-size: 0.95rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .step-header h3 {
-      font-family: var(--font-display);
+    .tut-head h3 {
       font-size: 1.35rem;
       font-weight: 700;
+      letter-spacing: -0.025em;
       margin: 0;
-      letter-spacing: -0.02em;
     }
 
     .buy-grid {
@@ -1321,139 +1107,114 @@
       gap: 16px;
     }
 
-    .buy-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      padding: 20px;
+    .buy-tile {
+      background: var(--tile);
+      border-radius: var(--r-card);
+      padding: 24px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: transform var(--t-med) var(--ease-spring), background var(--t-fast) var(--ease-spring);
     }
 
-    .buy-card .tag {
+    .buy-tile:hover { background: var(--tile-hover); transform: translateY(-2px); }
+
+    .buy-tile.highlight-gold {
+      background: linear-gradient(160deg, #FFFBEF 0%, var(--tile) 100%);
+    }
+
+    .mini-tag {
       display: inline-flex;
       align-self: flex-start;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--aqua-tint);
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      background: var(--aqua-soft);
       color: var(--aqua);
     }
+    .mini-tag.blue { background: var(--blue-soft); color: var(--blue); }
+    .mini-tag.gold { background: var(--gold-soft); color: var(--gold-ink); }
 
-    .buy-card .tag.sun { background: var(--sun-tint); color: #A16207; }
-    .buy-card .tag.blue { background: var(--blue-tint); color: var(--blue); }
-
-    .buy-card h4 {
-      font-family: var(--font-display);
-      font-size: 1rem;
+    .buy-tile h4 {
+      font-size: 1.02rem;
       font-weight: 700;
+      letter-spacing: -0.02em;
       margin: 4px 0 0;
     }
 
-    .buy-card p {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--ink-muted);
-      line-height: 1.55;
-    }
+    .buy-tile p { margin: 0; font-size: 0.88rem; color: var(--ink-2); line-height: 1.55; }
 
-    /* Wire grid */
     .wire-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      gap: 28px;
+      align-items: start;
     }
 
-    .pin-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
+    .pin-table { width: 100%; border-collapse: collapse; }
     .pin-table th, .pin-table td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--line);
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--hairline);
       text-align: left;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
-
     .pin-table tr:last-child td { border-bottom: none; }
+    .pin-table th { font-size: 0.74rem; font-weight: 600; color: var(--ink-3); }
 
-    .pin-table th {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-soft);
-    }
-
-    .pin-badge {
+    .pin-chip {
       font-family: var(--font-mono);
       font-size: 0.8rem;
       font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--bg-alt);
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #FFFFFF;
       color: var(--ink);
     }
+    .pin-chip.aqua { background: var(--aqua-soft); color: var(--aqua); }
+    .pin-chip.blue { background: var(--blue-soft); color: var(--blue); }
 
-    .pin-badge.aqua { background: var(--aqua-tint); color: var(--aqua); }
-    .pin-badge.blue { background: var(--blue-tint); color: var(--blue); }
-
-    .usb-tips {
-      display: grid;
-      gap: 12px;
-    }
-
-    .tip-row {
+    .note-stack { display: grid; gap: 12px; }
+    .note-item {
       display: flex;
       gap: 12px;
       align-items: flex-start;
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--line);
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: #FFFFFF;
       font-size: 0.89rem;
-      color: var(--ink-muted);
+      color: var(--ink-2);
     }
+    .note-item .icon { color: var(--blue); margin-top: 2px; }
+    .note-item.warn .icon { color: var(--gold-ink); }
+    .note-item strong { color: var(--ink); }
 
-    .tip-row strong { color: var(--ink); }
-    .tip-row .icon { color: var(--blue); margin-top: 2px; }
-    .tip-row.warn .icon { color: #B45309; }
-
-    /* Solo vs AI tabs */
-    .steps-list {
+    .solo-list {
+      list-style: none;
       margin: 0;
       padding: 0;
-      list-style: none;
       display: grid;
-      gap: 12px;
+      gap: 10px;
     }
-
-    .steps-list li {
+    .solo-list li {
       display: flex;
       gap: 14px;
       align-items: flex-start;
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      font-size: 0.92rem;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      font-size: 0.93rem;
+      color: var(--ink-2);
     }
-
-    .mini-num {
+    .solo-list li strong { color: var(--ink); }
+    .step-badge {
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: var(--aqua);
-      color: #fff;
+      background: var(--aqua-soft);
+      color: var(--aqua);
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -1462,30 +1223,13 @@
       margin-top: 2px;
     }
 
-    .steps-list code {
-      font-family: var(--font-mono);
-      font-size: 0.82em;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      padding: 2px 6px;
-      border-radius: 5px;
-      color: var(--blue);
-    }
-
-    /* Prompt copy cards */
-    .prompt-grid {
-      display: grid;
-      gap: 14px;
-    }
-
+    .prompt-list { display: grid; gap: 12px; }
     .prompt-card {
-      background: var(--ocean);
-      color: var(--light);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      border: 1px solid rgba(45, 212, 191, 0.22);
+      background: var(--pro-dark);
+      color: #F8FAFC;
+      border-radius: var(--r-card);
+      padding: 20px 22px;
     }
-
     .prompt-head {
       display: flex;
       flex-wrap: wrap;
@@ -1494,70 +1238,48 @@
       gap: 10px;
       margin-bottom: 10px;
     }
-
-    .prompt-title {
-      font-family: var(--font-display);
-      font-size: 0.98rem;
-      font-weight: 600;
-      color: var(--aqua-bright);
-    }
-
+    .prompt-head span { font-weight: 600; font-size: 0.95rem; color: #FFFFFF; }
     .copy-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 6px 12px;
-      min-height: 36px;
-      border-radius: 7px;
-      border: 1px solid rgba(45, 212, 191, 0.35);
-      background: rgba(45, 212, 191, 0.12);
-      color: var(--light);
+      padding: 6px 14px;
+      border-radius: var(--r-pill);
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
       cursor: pointer;
-      transition: all var(--t-fast) var(--ease);
+      transition: all var(--t-fast) var(--ease-spring);
     }
-
-    .copy-btn:hover { background: rgba(45, 212, 191, 0.22); }
-    .copy-btn.copied {
-      background: var(--sun-bright);
-      color: var(--ocean);
-      border-color: var(--sun-bright);
-    }
-
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .copy-btn.copied { background: var(--gold); color: var(--ink); }
     .prompt-text {
       margin: 0;
       font-family: var(--font-mono);
-      font-size: 0.82rem;
-      line-height: 1.55;
-      color: var(--light-muted);
+      font-size: 0.81rem;
+      line-height: 1.6;
+      color: #CBD5E1;
       white-space: pre-wrap;
     }
 
-    /* Quick tips & CTAs */
     .tips-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
-
-    .mini-tip {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-      font-size: 0.86rem;
-      color: var(--ink-muted);
+    .tip-tile {
+      background: var(--tile);
+      border-radius: 18px;
+      padding: 20px;
+      font-size: 0.88rem;
+      color: var(--ink-2);
     }
-
-    .mini-tip strong {
+    .tip-tile strong {
       display: block;
       color: var(--ink);
+      font-size: 0.92rem;
       margin-bottom: 4px;
-      font-family: var(--font-display);
-      font-size: 0.9rem;
     }
 
     .cta-grid {
@@ -1565,183 +1287,134 @@
       grid-template-columns: 1fr 1fr;
       gap: 20px;
     }
-
-    .cta-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      padding: 28px;
+    .cta-tile {
+      background: var(--tile);
+      border-radius: var(--r-bento);
+      padding: 32px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 24px;
     }
-
-    .cta-card.featured {
-      background: linear-gradient(135deg, var(--ocean), var(--ocean-3));
-      color: var(--light);
-      border-color: rgba(45, 212, 191, 0.28);
+    .cta-tile.aqua-cta {
+      background: linear-gradient(135deg, #E6F7F5 0%, #E7F3FD 100%);
     }
-
-    .cta-card.featured p { color: var(--light-muted); }
-
-    .cta-card h3 {
-      font-family: var(--font-display);
-      font-size: 1.3rem;
+    .cta-tile h3 {
+      font-size: 1.35rem;
       font-weight: 700;
-      margin: 6px 0 8px;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
     }
-
-    .cta-card p { margin: 0; font-size: 0.92rem; color: var(--ink-muted); }
+    .cta-tile p { margin: 0; font-size: 0.94rem; color: var(--ink-2); }
 
     /* Quiz */
     .quiz-list { display: grid; gap: 16px; }
-
-    .quiz-item {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      padding: 24px 28px;
+    .quiz-tile {
+      background: var(--canvas);
+      border-radius: var(--r-bento);
+      padding: 28px 32px;
     }
-
     .quiz-q {
-      font-family: var(--font-display);
-      font-size: 1.08rem;
+      font-size: 1.12rem;
       font-weight: 700;
-      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
     }
-
     .quiz-options { display: grid; gap: 8px; }
-
     .quiz-opt {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       text-align: left;
-      font-family: var(--font-body);
-      font-size: 0.92rem;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
       font-weight: 500;
-      padding: 12px 16px;
+      padding: 13px 18px;
       min-height: 48px;
-      border-radius: 10px;
-      border: 1px solid var(--line-strong);
-      background: var(--bg);
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background: var(--tile);
       color: var(--ink);
       cursor: pointer;
-      transition: all var(--t-fast) var(--ease);
+      transition: all var(--t-fast) var(--ease-spring);
     }
+    .quiz-opt:hover:not(:disabled) { background: var(--tile-hover); border-color: var(--hairline-strong); }
+    .quiz-opt.correct { background: var(--ok-bg); color: var(--ok); border-color: rgba(15, 118, 110, 0.3); font-weight: 600; }
+    .quiz-opt.wrong { background: var(--err-bg); color: var(--err); border-color: rgba(217, 45, 32, 0.3); font-weight: 600; }
 
-    .quiz-opt:hover:not(:disabled) {
-      border-color: var(--blue);
-      background: var(--blue-tint);
-    }
-
-    .quiz-opt.correct {
-      border-color: var(--ok);
-      background: var(--ok-bg);
-      color: var(--ok);
-      font-weight: 600;
-    }
-
-    .quiz-opt.wrong {
-      border-color: var(--err);
-      background: var(--err-bg);
-      color: var(--err);
-      font-weight: 600;
-    }
-
-    .quiz-feedback {
+    .quiz-fb {
       margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 9px;
-      background: var(--bg-alt);
-      font-size: 0.89rem;
       display: flex;
+      gap: 8px;
       align-items: flex-start;
-      gap: 10px;
-      color: var(--ink);
+      font-size: 0.9rem;
+      color: var(--ink-2);
     }
-
-    .quiz-feedback.ok .icon { color: var(--ok); margin-top: 2px; }
-    .quiz-feedback.bad .icon { color: var(--err); margin-top: 2px; }
+    .quiz-fb.ok .icon { color: var(--ok); margin-top: 2px; }
+    .quiz-fb.bad .icon { color: var(--err); margin-top: 2px; }
 
     .quiz-score {
-      margin-top: 22px;
+      margin-top: 20px;
+      background: var(--pro-dark);
+      color: #F8FAFC;
+      border-radius: var(--r-bento);
+      padding: 24px 32px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      background: var(--ocean);
-      color: var(--light);
-      border-radius: var(--radius-md);
-      padding: 22px 26px;
     }
+    .quiz-score strong { font-size: 1.3rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .quiz-score .sub { font-size: 0.9rem; color: #94A3B8; margin-top: 2px; }
 
-    .quiz-score strong {
-      font-family: var(--font-display);
-      font-size: 1.3rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .quiz-score .sub { font-size: 0.89rem; color: var(--light-muted); margin-top: 2px; }
-
-    /* Footer */
+    /* Minimal Footer */
     footer {
-      background: var(--ocean);
-      color: var(--light-muted);
+      background: var(--canvas);
+      border-top: 1px solid var(--hairline);
       padding: 36px 24px;
-      border-top: 1px solid rgba(45, 212, 191, 0.16);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      color: var(--ink-3);
     }
-
     .footer-inner {
-      max-width: 1160px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
-
-    footer a {
-      color: var(--aqua-bright);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    footer a:hover { text-decoration: underline; }
+    footer a { color: var(--ink); text-decoration: none; font-weight: 600; }
+    footer a:hover { color: var(--blue); }
 
     /* Responsive */
     @media (max-width: 980px) {
-      .hero-grid { grid-template-columns: 1fr; padding: 48px 0 56px; }
-      .stage-3d { height: 320px; }
       .buy-grid, .tips-4 { grid-template-columns: repeat(2, 1fr); }
-      .grid-3, .miner-grid, .wire-grid, .cta-grid { grid-template-columns: 1fr; }
+      .bento-3, .miner-grid, .wire-grid, .cta-grid { grid-template-columns: 1fr; }
       .chain-grid { grid-template-columns: 1fr; gap: 8px; }
-      .chain-connector { height: 26px; transform: rotate(90deg); }
-      .chain-connector.broken { transform: rotate(90deg) scale(1.1); }
+      .chain-link { height: 26px; transform: rotate(90deg); }
+      .chain-link.broken { transform: rotate(90deg) scale(1.1); }
     }
 
-    @media (max-width: 600px) {
-      .top-nav-inner { padding: 0 14px; }
-      .brand-text { display: none; }
+    @media (max-width: 640px) {
+      .section { padding: 64px 0; }
+      .hero { padding: 52px 0 24px; }
+      .hero-3d-wrap { height: 270px; }
+      .nav-inner { padding: 0 14px; gap: 10px; }
+      .brand-name { display: none; }
       .container { padding: 0 16px; }
-      .section { padding: 56px 0; }
-      .panel, .miner-panel, .halving-panel, .cta-card, .quiz-item { padding: 20px; }
+      .bento, .pro-card, .halving-bento, .sats-tile, .cta-tile, .quiz-tile, .quiz-score { padding: 22px; }
       .buy-grid, .tips-4 { grid-template-columns: 1fr; }
       .h-val { font-size: 0.68rem; }
-      .oled-metric .val { font-size: 1rem; }
+      .oled-metric .val { font-size: 1.05rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
-      .signal-line { animation: none; }
+      .signal-dash { animation: none; }
       *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
   </style>
@@ -1749,11 +1422,11 @@
 <body>
   <div id="progress-bar"></div>
 
-  <nav class="top-nav" aria-label="Navegação principal">
-    <div class="top-nav-inner">
+  <nav class="nav" aria-label="Navegação principal">
+    <div class="nav-inner">
       <a href="#topo" class="brand">
-        <span class="brand-mark" aria-hidden="true">₿</span>
-        <span class="brand-text">Bitcoin &amp; NerdMiner</span>
+        <span class="brand-dot" aria-hidden="true">₿</span>
+        <span class="brand-name">Bitcoin &amp; NerdMiner</span>
       </a>
       <div class="nav-links">
         <a href="#bitcoin">Bitcoin</a>
@@ -1766,243 +1439,186 @@
     </div>
   </nav>
 
-  <!-- HERO WITH THREE.JS 3D SCENE -->
-  <header class="hero-band" id="topo">
-    <div class="container hero-grid">
-      <div>
-        <div class="hero-badge"><span class="dot" aria-hidden="true"></span>Guia Interativo 3D + Tutorial DIY</div>
-        <h1>Entenda <span class="grad-text">Bitcoin</span> e monte seu próprio minerador</h1>
-        <p class="hero-sub">
-          Um guia visual moderno e sem enrolação para entender Bitcoin, Blockchain e mineração — mais um tutorial prático completo mostrando o que comprar, como ligar no PC e como pedir ajuda à IA.
-        </p>
-        <div class="hero-actions">
-          <a href="#bitcoin" class="btn btn-aqua">
-            Explorar o guia
-            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </a>
-          <a href="#tutorial" class="btn btn-glass">
-            Tutorial: montar o meu
-          </a>
-        </div>
-
-        <div class="hero-stats">
-          <div class="hero-stat">
-            <span class="val sun">21M</span>
-            <span class="lbl">Limite total de BTC</span>
-          </div>
-          <div class="hero-stat">
-            <span class="val">~10 min</span>
-            <span class="lbl">Por novo bloco</span>
-          </div>
-          <div class="hero-stat">
-            <span class="val">~1 W</span>
-            <span class="lbl">Consumo do NerdMiner</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage-3d" aria-label="Cena 3D interativa representando a rede Bitcoin e blocos em órbita">
-        <canvas id="hero-canvas"></canvas>
-        <div class="stage-hud">
-          <span>Rede 3D • Three.js</span>
-          <span>Mova o mouse</span>
-        </div>
+  <!-- HERO: Apple-clean centered layout + seamless borderless Three.js 3D sculpture -->
+  <header class="hero" id="topo">
+    <div class="container">
+      <h1>Entenda o Bitcoin.</h1>
+      <p class="hero-sub">
+        Um guia visual simples sobre Bitcoin, Blockchain e mineração — com um tutorial prático para você montar seu próprio NerdMiner ESP32-S3.
+      </p>
+      <div class="hero-actions">
+        <a href="#bitcoin" class="btn btn-dark">Começar agora</a>
+        <a href="#tutorial" class="btn btn-tonal">Montar meu NerdMiner</a>
       </div>
     </div>
+
+    <div class="hero-3d-wrap" aria-label="Escultura 3D interativa da rede Bitcoin">
+      <canvas id="hero-canvas"></canvas>
+    </div>
+    <div class="hero-hint">Interativo em 3D — mova o cursor</div>
   </header>
 
   <main>
-    <!-- 01: BITCOIN -->
+    <!-- BITCOIN -->
     <section class="section reveal" id="bitcoin">
       <div class="container">
         <div class="section-head">
-          <div class="kicker">01 / O que é Bitcoin</div>
-          <h2>Dinheiro em espécie, <span class="hl">só que digital</span></h2>
-          <p class="lead">
-            O Bitcoin é uma moeda <strong>100% digital</strong> que funciona sem bancos, sem governo e sem nenhum "dono" central controlando quem pode enviar ou receber valores.
-          </p>
-        </div>
-
-        <div class="callout">
-          <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+          <h2>Dinheiro em espécie. <span class="muted">Só que digital.</span></h2>
           <p>
-            <strong>Analogia direta:</strong> entregar uma nota de R$ 20 em mãos não exige aprovação de nenhum banco. O Bitcoin faz o mesmo pela internet — usando matemática para impedir que a mesma "nota" seja copiada duas vezes.
+            Quando você entrega uma nota em mãos, não precisa pedir autorização a nenhum banco. O Bitcoin leva essa mesma lógica para a internet, usando matemática para impedir fraudes ou cópias.
           </p>
         </div>
 
-        <div class="panel">
-          <div class="segmented" role="tablist" aria-label="Comparar banco tradicional com Bitcoin">
-            <button class="seg-btn active" id="tab-bank" type="button" role="tab" aria-selected="true">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M4 10v8M9 10v8M15 10v8M20 10v8M2 20h20"/></svg>
-              Banco / Pix tradicional
-            </button>
-            <button class="seg-btn" id="tab-btc" type="button" role="tab" aria-selected="false">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2L6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/></svg>
-              Rede Bitcoin
-            </button>
+        <div class="bento">
+          <div class="seg-control" id="seg-compare" data-active="0" role="tablist" aria-label="Comparar banco tradicional com Bitcoin">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button type="button" id="tab-bank" role="tab" aria-selected="true">Banco / Pix</button>
+            <button type="button" id="tab-btc" role="tab" aria-selected="false">Rede Bitcoin</button>
           </div>
 
-          <div class="diagram-stage">
-            <svg id="svg-bank" viewBox="0 0 780 176" role="img" aria-label="Pagamento passando por banco intermediário">
-              <rect x="24" y="48" width="168" height="80" rx="14" fill="#FAFEFF" stroke="#0B222E" stroke-width="1.5"/>
-              <text x="108" y="84" font-family="Sora, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#0B222E">Você</text>
-              <text x="108" y="104" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" fill="#668392">remetente</text>
+          <div class="flow-stage">
+            <svg id="svg-bank" viewBox="0 0 780 170" role="img" aria-label="Pagamento passando por banco intermediário">
+              <rect x="28" y="45" width="160" height="80" rx="18" fill="#F3F7F9"/>
+              <text x="108" y="82" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#0F172A">Você</text>
+              <text x="108" y="102" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" fill="#7B8F9E">remetente</text>
 
-              <line x1="196" y1="88" x2="294" y2="88" stroke="#0284C7" stroke-width="2" class="signal-line"/>
-              <polyline points="285,82 295,88 285,94" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="196" y1="85" x2="292" y2="85" stroke="#0071E3" stroke-width="2" class="signal-dash"/>
+              <polyline points="284,79 294,85 284,91" fill="none" stroke="#0071E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-              <rect x="302" y="28" width="176" height="120" rx="14" fill="rgba(2,132,199,0.08)" stroke="#0284C7" stroke-width="1.8"/>
-              <text x="390" y="75" font-family="Sora, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#0284C7">Banco</text>
-              <text x="390" y="98" font-family="Plus Jakarta Sans, sans-serif" font-size="12" text-anchor="middle" fill="#42606F">Confere, aprova e</text>
-              <text x="390" y="116" font-family="Plus Jakarta Sans, sans-serif" font-size="12" text-anchor="middle" fill="#42606F">guarda o livro único</text>
+              <rect x="302" y="25" width="176" height="120" rx="22" fill="rgba(0,113,227,0.08)"/>
+              <text x="390" y="75" font-family="Plus Jakarta Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#0071E3">Banco</text>
+              <text x="390" y="97" font-family="Plus Jakarta Sans, sans-serif" font-size="12" text-anchor="middle" fill="#526575">Confere e aprova</text>
+              <text x="390" y="114" font-family="Plus Jakarta Sans, sans-serif" font-size="12" text-anchor="middle" fill="#526575">no livro central</text>
 
-              <line x1="482" y1="88" x2="580" y2="88" stroke="#0284C7" stroke-width="2" class="signal-line"/>
-              <polyline points="571,82 581,88 571,94" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="486" y1="85" x2="582" y2="85" stroke="#0071E3" stroke-width="2" class="signal-dash"/>
+              <polyline points="574,79 584,85 574,91" fill="none" stroke="#0071E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-              <rect x="588" y="48" width="168" height="80" rx="14" fill="#FAFEFF" stroke="#0B222E" stroke-width="1.5"/>
-              <text x="672" y="84" font-family="Sora, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#0B222E">Outra pessoa</text>
-              <text x="672" y="104" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" fill="#668392">destinatário</text>
+              <rect x="592" y="45" width="160" height="80" rx="18" fill="#F3F7F9"/>
+              <text x="672" y="82" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#0F172A">Amigo</text>
+              <text x="672" y="102" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" fill="#7B8F9E">destinatário</text>
             </svg>
 
-            <svg id="svg-btc" class="hidden" viewBox="0 0 780 176" role="img" aria-label="Pagamento validado por vários computadores na rede Bitcoin">
-              <rect x="24" y="48" width="168" height="80" rx="14" fill="#FAFEFF" stroke="#0B222E" stroke-width="1.5"/>
-              <text x="108" y="84" font-family="Sora, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#0B222E">Você</text>
-              <text x="108" y="104" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" fill="#668392">assinatura digital</text>
+            <svg id="svg-btc" class="hidden" viewBox="0 0 780 170" role="img" aria-label="Pagamento validado pela rede aberta Bitcoin">
+              <rect x="28" y="45" width="160" height="80" rx="18" fill="#F3F7F9"/>
+              <text x="108" y="82" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#0F172A">Você</text>
+              <text x="108" y="102" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" fill="#7B8F9E">assinatura</text>
 
-              <line x1="196" y1="88" x2="288" y2="88" stroke="#0D9488" stroke-width="2" class="signal-line"/>
-              <polyline points="279,82 289,88 279,94" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="196" y1="85" x2="288" y2="85" stroke="#14B8A6" stroke-width="2" class="signal-dash"/>
+              <polyline points="280,79 290,85 280,91" fill="none" stroke="#14B8A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-              <rect x="296" y="18" width="188" height="140" rx="16" fill="rgba(20,184,166,0.09)" stroke="#14B8A6" stroke-width="1.8"/>
-              <g stroke="rgba(13,148,136,0.35)" stroke-width="1.4">
-                <line x1="336" y1="54" x2="444" y2="54"/>
-                <line x1="336" y1="54" x2="390" y2="88"/>
-                <line x1="444" y1="54" x2="390" y2="88"/>
-                <line x1="336" y1="118" x2="390" y2="88"/>
-                <line x1="444" y1="118" x2="390" y2="88"/>
-                <line x1="336" y1="118" x2="444" y2="118"/>
+              <rect x="298" y="18" width="184" height="134" rx="22" fill="rgba(20,184,166,0.09)"/>
+              <g stroke="rgba(13,148,136,0.3)" stroke-width="1.4">
+                <line x1="336" y1="52" x2="444" y2="52"/>
+                <line x1="336" y1="52" x2="390" y2="85"/>
+                <line x1="444" y1="52" x2="390" y2="85"/>
+                <line x1="336" y1="114" x2="390" y2="85"/>
+                <line x1="444" y1="114" x2="390" y2="85"/>
+                <line x1="336" y1="114" x2="444" y2="114"/>
               </g>
-              <circle cx="336" cy="54" r="9" fill="#FAFEFF" stroke="#0284C7" stroke-width="1.6"/>
-              <circle cx="444" cy="54" r="9" fill="#FAFEFF" stroke="#0284C7" stroke-width="1.6"/>
-              <circle cx="336" cy="118" r="9" fill="#FAFEFF" stroke="#0284C7" stroke-width="1.6"/>
-              <circle cx="444" cy="118" r="9" fill="#FAFEFF" stroke="#0284C7" stroke-width="1.6"/>
-              <circle cx="390" cy="88" r="15" fill="#FACC15" stroke="#0B222E" stroke-width="1.6"/>
-              <text x="390" y="93" font-family="Sora, sans-serif" font-size="14" font-weight="800" text-anchor="middle" fill="#071A24">₿</text>
-              <text x="390" y="146" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#0D9488">milhares de nós abertos</text>
+              <circle cx="336" cy="52" r="8" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2"/>
+              <circle cx="444" cy="52" r="8" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2"/>
+              <circle cx="336" cy="114" r="8" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2"/>
+              <circle cx="444" cy="114" r="8" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2"/>
+              <circle cx="390" cy="85" r="15" fill="#F5B700"/>
+              <text x="390" y="90" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="800" text-anchor="middle" fill="#0F172A">₿</text>
+              <text x="390" y="140" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#0D9488">milhares de nós abertos</text>
 
-              <line x1="488" y1="88" x2="580" y2="88" stroke="#0D9488" stroke-width="2" class="signal-line"/>
-              <polyline points="571,82 581,88 571,94" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="490" y1="85" x2="582" y2="85" stroke="#14B8A6" stroke-width="2" class="signal-dash"/>
+              <polyline points="574,79 584,85 574,91" fill="none" stroke="#14B8A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-              <rect x="588" y="48" width="168" height="80" rx="14" fill="#FAFEFF" stroke="#0B222E" stroke-width="1.5"/>
-              <text x="672" y="84" font-family="Sora, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#0B222E">Outra pessoa</text>
-              <text x="672" y="104" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" fill="#668392">recebe direto</text>
+              <rect x="592" y="45" width="160" height="80" rx="18" fill="#F3F7F9"/>
+              <text x="672" y="82" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#0F172A">Amigo</text>
+              <text x="672" y="102" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle" fill="#7B8F9E">recebe direto</text>
             </svg>
           </div>
-          <p class="diagram-caption" id="compare-caption">
-            No modelo tradicional, um banco intermediário confere o saldo, aprova a transferência e mantém a única cópia oficial do livro de contas.
+
+          <p class="flow-caption" id="compare-caption">
+            No modelo tradicional, um banco confere o saldo, aprova a transferência e guarda o único livro oficial.
           </p>
         </div>
 
-        <div class="grid-3">
-          <button type="button" class="concept-card tilt-card" aria-expanded="false">
+        <div class="bento-3">
+          <button type="button" class="concept-tile" aria-expanded="false">
             <div class="concept-top">
-              <span class="concept-icon sun">
+              <span class="ico-circle ico-gold">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>
               </span>
-              <span class="concept-plus" aria-hidden="true">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              </span>
+              <span class="plus-btn" aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
             </div>
             <h3>Apenas 21 milhões</h3>
-            <p>Diferente de moedas comuns, ninguém pode "imprimir" mais Bitcoins.</p>
-            <div class="detail-wrap"><div class="detail-inner"><div class="detail-body">
-              O protocolo trava a oferta máxima em <strong>21.000.000 BTC</strong>. Essa escassez matemática impede diluição arbitrária da moeda.
+            <p>Ninguém pode simplesmente "imprimir" mais Bitcoins.</p>
+            <div class="expand-wrap"><div class="expand-inner"><div class="expand-body">
+              O limite total de <strong>21.000.000 BTC</strong> está travado no código. Essa escassez matemática impede diluição arbitrária da moeda.
             </div></div></div>
           </button>
 
-          <button type="button" class="concept-card tilt-card" aria-expanded="false">
+          <button type="button" class="concept-tile" aria-expanded="false">
             <div class="concept-top">
-              <span class="concept-icon">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
+              <span class="ico-circle ico-aqua">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M6 12h12"/></svg>
               </span>
-              <span class="concept-plus" aria-hidden="true">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              </span>
+              <span class="plus-btn" aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
             </div>
             <h3>Divisível em Satoshis</h3>
-            <p>Você não precisa de 1 Bitcoin inteiro — ele se divide em 100 milhões de partes.</p>
-            <div class="detail-wrap"><div class="detail-inner"><div class="detail-body">
-              A menor unidade chama-se <strong>Satoshi</strong>: <code>1 BTC = 100.000.000 sats</code>. Igual R$ 1 tem 100 centavos.
+            <p>Você não precisa comprar 1 Bitcoin inteiro.</p>
+            <div class="expand-wrap"><div class="expand-inner"><div class="expand-body">
+              A menor fatia é o <strong>Satoshi</strong>: <code>1 BTC = 100.000.000 sats</code>. Exatamente como R$ 1 se divide em 100 centavos.
             </div></div></div>
           </button>
 
-          <button type="button" class="concept-card tilt-card" aria-expanded="false">
+          <button type="button" class="concept-tile" aria-expanded="false">
             <div class="concept-top">
-              <span class="concept-icon blue">
+              <span class="ico-circle ico-blue">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </span>
-              <span class="concept-plus" aria-hidden="true">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              </span>
+              <span class="plus-btn" aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
             </div>
             <h3>Endereço vs 12 palavras</h3>
-            <p>Um você compartilha livremente; o outro é a chave do seu cofre.</p>
-            <div class="detail-wrap"><div class="detail-inner"><div class="detail-body">
-              <strong>Endereço (<code>bc1q...</code>):</strong> igual sua chave Pix — vai no NerdMiner.<br />
-              <strong>12 palavras:</strong> chave mestra da carteira — <strong>nunca</strong> digite em sites nem envie a ninguém.
+            <p>Um você compartilha. O outro fica guardado offline.</p>
+            <div class="expand-wrap"><div class="expand-inner"><div class="expand-body">
+              <strong>Endereço (<code>bc1q...</code>):</strong> igual sua chave Pix — é o que vai no NerdMiner.<br/>
+              <strong>12 palavras:</strong> chave mestra do seu dinheiro — <strong>nunca</strong> digite em sites.
             </div></div></div>
           </button>
         </div>
 
-        <div class="sats-panel">
+        <div class="sats-tile">
           <div class="sats-head">
-            <div>
-              <div class="sats-title">Escala de Satoshis</div>
-              <div style="font-size:0.86rem; color:var(--ink-soft);">Arraste para explorar frações de 1 Bitcoin</div>
-            </div>
-            <div class="sats-readout" id="sats-out">0.00100000 BTC = <span>100.000 sats</span></div>
+            <h3>Escala de Satoshis</h3>
+            <div class="sats-val" id="sats-out">0.00100000 BTC = <span>100.000 sats</span></div>
           </div>
           <input id="sats-slider" type="range" min="1" max="100000000" value="100000" step="1" aria-label="Quantidade de satoshis" />
           <div class="sats-scale">
-            <span>1 sat</span>
-            <span>100.000 sats</span>
-            <span>1 BTC inteiro</span>
+            <span>1 sat</span><span>100.000 sats</span><span>1 BTC inteiro</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 02: BLOCKCHAIN -->
-    <section class="section section-alt reveal" id="blockchain">
+    <!-- BLOCKCHAIN -->
+    <section class="section section-soft reveal" id="blockchain">
       <div class="container">
         <div class="section-head">
-          <div class="kicker">02 / O que é Blockchain</div>
-          <h2>Um caderno público com <span class="hl">lacre matemático</span></h2>
-          <p class="lead">
-            Blockchain significa <strong>"corrente de blocos"</strong>: cada página recebe uma impressão digital única (<strong>Hash SHA-256</strong>) que é copiada dentro da página seguinte.
-          </p>
-        </div>
-
-        <div class="callout">
-          <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <h2>Blockchain. <span class="muted">A corrente impossível de rasurar.</span></h2>
           <p>
-            <strong>Experimente na prática:</strong> altere qualquer letra de um bloco antigo e veja o lacre mudar na hora, quebrando automaticamente os blocos seguintes.
+            Cada página de transações (<strong>bloco</strong>) ganha uma impressão digital única (<strong>Hash SHA-256</strong>) que é copiada dentro da página seguinte. Altere uma vírgula e a corrente quebra na hora.
           </p>
         </div>
 
-        <div class="panel">
-          <div class="chain-toolbar">
-            <div class="status-chip valid" id="chain-global-status">
+        <div class="bento">
+          <div class="chain-bar">
+            <div class="status-pill valid" id="chain-global-status">
               <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-              <span>Corrente íntegra — todos os blocos válidos</span>
+              <span>Corrente íntegra</span>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" class="btn btn-danger btn-sm" id="btn-tamper">Tentar fraudar o Bloco #1</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-restore">Restaurar honesto</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="btn-tamper">Tentar fraudar Bloco #1</button>
+              <button type="button" class="btn btn-tonal btn-sm" id="btn-restore">Restaurar</button>
             </div>
           </div>
 
           <div class="chain-grid">
-            <div class="block-card" id="block-0">
+            <div class="block-tile" id="block-0">
               <div class="block-head">
                 <span class="block-title">Bloco #1</span>
                 <span class="block-state" id="badge-0">Válido</span>
@@ -2013,17 +1629,17 @@
               </div>
               <div class="field">
                 <label>Selo anterior</label>
-                <div class="hash-value" id="prev-0">000000000000 (início)</div>
+                <div class="hash-pill" id="prev-0">000000000000 (início)</div>
               </div>
               <div class="field">
                 <label>Hash deste bloco</label>
-                <div class="hash-value" id="hash-0">...</div>
+                <div class="hash-pill" id="hash-0">...</div>
               </div>
             </div>
 
-            <div class="chain-connector" id="link-1" aria-hidden="true"></div>
+            <div class="chain-link" id="link-1" aria-hidden="true"></div>
 
-            <div class="block-card" id="block-1">
+            <div class="block-tile" id="block-1">
               <div class="block-head">
                 <span class="block-title">Bloco #2</span>
                 <span class="block-state" id="badge-1">Válido</span>
@@ -2034,17 +1650,17 @@
               </div>
               <div class="field">
                 <label>Selo salvo do Bloco #1</label>
-                <div class="hash-value" id="prev-1">...</div>
+                <div class="hash-pill" id="prev-1">...</div>
               </div>
               <div class="field">
                 <label>Hash deste bloco</label>
-                <div class="hash-value" id="hash-1">...</div>
+                <div class="hash-pill" id="hash-1">...</div>
               </div>
             </div>
 
-            <div class="chain-connector" id="link-2" aria-hidden="true"></div>
+            <div class="chain-link" id="link-2" aria-hidden="true"></div>
 
-            <div class="block-card" id="block-2">
+            <div class="block-tile" id="block-2">
               <div class="block-head">
                 <span class="block-title">Bloco #3</span>
                 <span class="block-state" id="badge-2">Válido</span>
@@ -2055,104 +1671,85 @@
               </div>
               <div class="field">
                 <label>Selo salvo do Bloco #2</label>
-                <div class="hash-value" id="prev-2">...</div>
+                <div class="hash-pill" id="prev-2">...</div>
               </div>
               <div class="field">
                 <label>Hash deste bloco</label>
-                <div class="hash-value" id="hash-2">...</div>
+                <div class="hash-pill" id="hash-2">...</div>
               </div>
             </div>
           </div>
 
-          <div class="chain-note" id="chain-explain">
-            <strong>Dica:</strong> clique em <em>Tentar fraudar o Bloco #1</em> ou edite qualquer campo acima para observar o efeito dominó na corrente.
+          <div class="chain-caption" id="chain-explain">
+            Clique em <strong>Tentar fraudar Bloco #1</strong> ou edite qualquer transação para ver o efeito dominó na corrente.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 03: MINERAÇÃO -->
+    <!-- MINERAÇÃO -->
     <section class="section reveal" id="mineracao">
       <div class="container">
         <div class="section-head">
-          <div class="kicker">03 / O que é Minerar Bitcoin</div>
-          <h2>Um sorteio contínuo de <span class="hl">cadeados matemáticos</span></h2>
-          <p class="lead">
-            Minerar é testar números aleatórios (<strong>Nonce</strong>) até gerar um hash <strong>SHA-256</strong> que comece com a quantidade exigida de zeros — mais ou menos a cada <strong>10 minutos</strong>.
+          <h2>Mineração. <span class="muted">Um sorteio a cada dez minutos.</span></h2>
+          <p>
+            Não é prova difícil de matemática. Mineradores testam números aleatórios (<strong>Nonce</strong>) até gerar um Hash <strong>SHA-256</strong> começando com a quantidade exigida de zeros.
           </p>
         </div>
 
-        <div class="miner-panel">
+        <div class="pro-card">
           <div class="miner-grid">
-            <div class="oled-frame" aria-live="polite">
-              <div class="oled-bar">
-                <span class="oled-dot" id="oled-dot">Simulador SHA-256</span>
+            <div class="oled-screen" aria-live="polite">
+              <div class="oled-top">
+                <span class="oled-status" id="oled-dot">Simulador SHA-256</span>
                 <span id="miner-target-lbl">Meta: "00"</span>
               </div>
-
-              <div class="oled-candidate">
-                Bloco candidato: <span>#880.001 | Ana -&gt; Beto 0,5 BTC</span>
-              </div>
-
               <div class="oled-hash" id="miner-hash">
-                Pressione "Tentar 1 vez" ou "Ligar minerador" para sortear o primeiro Nonce.
+                Toque em "Tentar 1 vez" ou "Ligar minerador" para sortear o primeiro Nonce.
               </div>
-
               <div class="oled-metrics">
-                <div class="oled-metric">
-                  <span class="lbl">Nonce</span>
-                  <span class="val" id="stat-nonce">0</span>
-                </div>
-                <div class="oled-metric">
-                  <span class="lbl">Tentativas</span>
-                  <span class="val" id="stat-tries">0</span>
-                </div>
-                <div class="oled-metric">
-                  <span class="lbl">Velocidade</span>
-                  <span class="val" id="stat-rate">0 /s</span>
-                </div>
+                <div class="oled-metric"><span class="lbl">Nonce</span><span class="val" id="stat-nonce">0</span></div>
+                <div class="oled-metric"><span class="lbl">Tentativas</span><span class="val" id="stat-tries">0</span></div>
+                <div class="oled-metric"><span class="lbl">Velocidade</span><span class="val" id="stat-rate">0 /s</span></div>
               </div>
             </div>
 
-            <div class="miner-controls">
+            <div class="miner-side">
               <div>
-                <div class="ctrl-label">Dificuldade do sorteio</div>
-                <div class="diff-seg" role="group" aria-label="Dificuldade">
+                <div class="diff-label">Dificuldade</div>
+                <div class="diff-pills" role="group" aria-label="Dificuldade">
                   <button type="button" class="diff-btn" data-zeros="1">Fácil (0)</button>
                   <button type="button" class="diff-btn active" data-zeros="2">Médio (00)</button>
                   <button type="button" class="diff-btn" data-zeros="3">Difícil (000)</button>
                 </div>
-                <p class="ctrl-hint">
-                  Cada zero extra deixa o sorteio <strong>16× mais difícil</strong>. Na rede real, o hash precisa começar com ~<strong>19 zeros</strong>.
+                <p class="diff-hint">
+                  Cada zero extra deixa o sorteio <strong>16× mais difícil</strong>. Na rede real, o hash precisa de cerca de <strong>19 zeros</strong>.
                 </p>
               </div>
-
-              <div class="ctrl-actions">
-                <button type="button" class="btn btn-glass" id="btn-mine-one">Tentar 1 vez</button>
+              <div class="miner-actions">
+                <button type="button" class="btn btn-glass-dark" id="btn-mine-one">Tentar 1 vez</button>
                 <button type="button" class="btn btn-aqua" id="btn-mine-auto">Ligar minerador automático</button>
-                <button type="button" class="btn btn-glass btn-sm" id="btn-mine-reset">Zerar simulador</button>
+                <button type="button" class="btn btn-glass-dark btn-sm" id="btn-mine-reset">Zerar</button>
               </div>
             </div>
           </div>
 
           <div id="win-banner" class="win-banner hidden">
             <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
-            <div>
-              <strong>Bloco encontrado.</strong> Nonce vencedor: <code id="win-nonce"></code> em <strong id="win-tries"></strong> tentativas. Na rede real, esse bloco pagaria <strong>3,125 BTC</strong> + taxas.
-            </div>
+            <div><strong>Bloco encontrado.</strong> Nonce <code id="win-nonce"></code> em <strong id="win-tries"></strong> tentativas. Na rede real, renderia <strong>3,125 BTC</strong> + taxas.</div>
           </div>
         </div>
 
-        <div class="halving-panel">
+        <div class="halving-bento">
           <div class="halving-head">
-            <h3>O Halving: por que nunca passa de 21 milhões</h3>
-            <p>A cada ~4 anos (210.000 blocos), a recompensa paga aos mineradores cai pela metade automaticamente.</p>
+            <h3>Halving: emissão pela metade a cada ~4 anos</h3>
+            <p>É essa regra automática que impede que o total de Bitcoins ultrapasse 21 milhões.</p>
           </div>
           <div class="halving-bars">
             <div class="h-col"><span class="h-val">50 BTC</span><div class="h-bar" style="height:100%;"></div></div>
             <div class="h-col"><span class="h-val">25 BTC</span><div class="h-bar" style="height:55%;"></div></div>
-            <div class="h-col"><span class="h-val">12,5 BTC</span><div class="h-bar" style="height:32%;"></div></div>
-            <div class="h-col"><span class="h-val">6,25 BTC</span><div class="h-bar" style="height:19%;"></div></div>
+            <div class="h-col"><span class="h-val">12,5 BTC</span><div class="h-bar" style="height:31%;"></div></div>
+            <div class="h-col"><span class="h-val">6,25 BTC</span><div class="h-bar" style="height:18%;"></div></div>
             <div class="h-col"><span class="h-val current">3,125 BTC</span><div class="h-bar current" style="height:12%;"></div></div>
           </div>
           <div class="halving-years">
@@ -2162,18 +1759,17 @@
       </div>
     </section>
 
-    <!-- 04: NERDMINER -->
-    <section class="section section-alt reveal" id="nerdminer">
+    <!-- NERDMINER -->
+    <section class="section section-soft reveal" id="nerdminer">
       <div class="container">
         <div class="section-head">
-          <div class="kicker">04 / O papel do NerdMiner</div>
-          <h2>Uma mini loteria educativa <span class="hl">na sua mesa</span></h2>
-          <p class="lead">
-            O NerdMiner (ESP32-S3 + tela OLED) roda o mesmo protocolo da rede Bitcoin em versão miniatura: silencioso, econômico e perfeito para aprender na prática.
+          <h2>NerdMiner. <span class="muted">A mesma rede, na palma da mão.</span></h2>
+          <p>
+            Uma placa ESP32-S3 com tela OLED que fala o mesmo protocolo oficial do Bitcoin — silenciosa, gasta ~1 W e transforma o aprendizado em uma loteria solo divertida.
           </p>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-bento">
           <table class="spec-table">
             <thead>
               <tr>
@@ -2189,24 +1785,24 @@
                 <td class="col-nerd mono">~70 a 350 KH/s</td>
               </tr>
               <tr>
-                <td class="col-metric">Consumo elétrico</td>
-                <td class="col-asic mono">~3.000 W (um ar-condicionado)</td>
+                <td class="col-metric">Consumo</td>
+                <td class="col-asic mono">~3.000 W (ar-condicionado)</td>
                 <td class="col-nerd mono">~1 W (carregador USB 5V)</td>
               </tr>
               <tr>
                 <td class="col-metric">Ruído</td>
-                <td class="col-asic">Muito alto (ventoinhas industriais)</td>
-                <td class="col-nerd">Zero — totalmente silencioso</td>
+                <td class="col-asic">Muito alto</td>
+                <td class="col-nerd">Zero — silencioso</td>
               </tr>
               <tr>
                 <td class="col-metric">Custo</td>
                 <td class="col-asic">Dezenas de milhares de reais</td>
-                <td class="col-nerd">Baixo custo (placa DIY + OLED 0.96")</td>
+                <td class="col-nerd">Baixo custo (DIY)</td>
               </tr>
               <tr>
                 <td class="col-metric">Objetivo</td>
-                <td class="col-asic">Mineração comercial em escala</td>
-                <td class="col-nerd">Aprender + loteria solo divertida</td>
+                <td class="col-asic">Operação comercial</td>
+                <td class="col-nerd">Aprender e se divertir</td>
               </tr>
             </tbody>
           </table>
@@ -2214,161 +1810,126 @@
       </div>
     </section>
 
-    <!-- 05: TUTORIAL COMPLETO DIY -->
+    <!-- TUTORIAL PRÁTICO -->
     <section class="section reveal" id="tutorial">
       <div class="container">
         <div class="section-head">
-          <div class="kicker">05 / Tutorial Prático</div>
-          <h2>Como fazer o seu NerdMiner <span class="hl">do zero</span></h2>
-          <p class="lead">
-            Tudo o que você precisa para montar o seu mesmo sem experiência: o que comprar, como ligar no PC, fazer sozinho em 2 minutos ou pedir ajuda para uma IA com prompts prontos.
+          <h2>Monte o seu. <span class="muted">Do zero, sem erro.</span></h2>
+          <p>
+            O que comprar, como ligar no PC e como gravar o firmware — sozinho em 2 minutos ou pedindo ajuda para uma IA com prompts prontos.
           </p>
         </div>
 
-        <!-- Passo 1: O que comprar -->
-        <div class="tutorial-step">
-          <div class="step-header">
-            <span class="step-num">1</span>
-            <h3>O que comprar (e qual escolher sem errar)</h3>
+        <!-- 1. O que comprar -->
+        <div class="tut-block">
+          <div class="tut-head">
+            <span class="tut-num">1</span>
+            <h3>O que comprar (e qual escolher)</h3>
           </div>
           <div class="buy-grid">
-            <div class="buy-card tilt-card">
-              <span class="tag sun">Dica de ouro</span>
+            <div class="buy-tile highlight-gold">
+              <span class="mini-tag gold">Dica de ouro</span>
               <h4>ESP32-S3-WROOM-1 N16R8</h4>
-              <p>Compre a versão <strong>"com pinos já soldados"</strong> se não quiser soldar. Se preferir zero fios, existem placas com tela já integrada (ex.: ESP32-S3 0.42" OLED ou CYD).</p>
+              <p>Escolha a versão <strong>"com pinos já soldados"</strong> se não quiser soldar. Quer zero fios? Pegue uma placa com tela integrada (ex.: ESP32-S3 0.42" OLED ou CYD).</p>
             </div>
-            <div class="buy-card tilt-card">
-              <span class="tag">Tela</span>
+            <div class="buy-tile">
+              <span class="mini-tag">Tela</span>
               <h4>OLED 0.96" I2C (SSD1306)</h4>
-              <p>Modelo de <strong>4 pinos</strong> (GND, VCC, SCL, SDA), 128×64 pixels, <code>3.3V–5V</code>, endereço <code>0x3C</code>. Confirme se já vem com a barra de 4 pinos soldada.</p>
+              <p>4 pinos (GND, VCC, SCL, SDA), 128×64, <span class="inline-code">3.3V–5V</span>, endereço <span class="inline-code">0x3C</span>. Confira se já vem soldada.</p>
             </div>
-            <div class="buy-card tilt-card">
-              <span class="tag blue">Conexão</span>
+            <div class="buy-tile">
+              <span class="mini-tag blue">Ligação</span>
               <h4>4 jumpers fêmea-fêmea</h4>
-              <p>Com pinos soldados na placa e no OLED, você liga direto sem protoboard e sem solda. Se preferir montagem compacta fixa, use fios flexíveis soldados.</p>
+              <p>Se placa e tela tiverem pinos soldados, você conecta direto sem protoboard. Para montagem fixa compacta, use fios soldados.</p>
             </div>
-            <div class="buy-card tilt-card">
-              <span class="tag blue">Energia e PC</span>
+            <div class="buy-tile">
+              <span class="mini-tag blue">USB</span>
               <h4>Cabo USB-C de dados</h4>
-              <p>Atenção: cabos <em>só de carregamento</em> não são reconhecidos pelo PC na hora de gravar. Depois de pronto, qualquer carregador USB 5V de celular alimenta 24h.</p>
+              <p>Cabos <em>só de carga</em> não aparecem no PC. Depois de gravado, qualquer carregador USB 5V de celular mantém ligado 24h.</p>
             </div>
           </div>
         </div>
 
-        <!-- Passo 2: Como ligar e conectar no PC -->
-        <div class="tutorial-step">
-          <div class="step-header">
-            <span class="step-num">2</span>
+        <!-- 2. Como ligar -->
+        <div class="tut-block">
+          <div class="tut-head">
+            <span class="tut-num">2</span>
             <h3>Como ligar os fios e conectar no PC</h3>
           </div>
-          <div class="panel">
+          <div class="bento">
             <div class="wire-grid">
               <div>
                 <table class="pin-table">
-                  <thead>
-                    <tr>
-                      <th>Pino na tela OLED</th>
-                      <th>Pino no ESP32-S3</th>
-                    </tr>
-                  </thead>
+                  <thead><tr><th>Pino no OLED</th><th>Pino no ESP32-S3</th></tr></thead>
                   <tbody>
-                    <tr><td><strong>VCC</strong> (energia)</td><td><span class="pin-badge">3V3</span></td></tr>
-                    <tr><td><strong>GND</strong> (terra)</td><td><span class="pin-badge">GND</span></td></tr>
-                    <tr><td><strong>SDA</strong> (dados I2C)</td><td><span class="pin-badge aqua">GPIO 8</span></td></tr>
-                    <tr><td><strong>SCL</strong> (clock I2C)</td><td><span class="pin-badge blue">GPIO 15</span></td></tr>
+                    <tr><td><strong>VCC</strong> (energia)</td><td><span class="pin-chip">3V3</span></td></tr>
+                    <tr><td><strong>GND</strong> (terra)</td><td><span class="pin-chip">GND</span></td></tr>
+                    <tr><td><strong>SDA</strong> (dados)</td><td><span class="pin-chip aqua">GPIO 8</span></td></tr>
+                    <tr><td><strong>SCL</strong> (clock)</td><td><span class="pin-chip blue">GPIO 15</span></td></tr>
                   </tbody>
                 </table>
-                <p style="font-size:0.84rem; color:var(--ink-soft); margin:12px 0 0;">
-                  Desligue o cabo USB antes de conectar ou mexer nos fios. Evite os pinos <code>35, 36, 37</code> no N16R8 (usados pela memória PSRAM).
+                <p style="font-size:0.84rem; color:var(--ink-3); margin:14px 0 0;">
+                  Desligue o USB antes de mexer nos fios. Evite os pinos <span class="inline-code">35, 36, 37</span> no N16R8 (PSRAM).
                 </p>
               </div>
-
-              <div class="usb-tips">
-                <div class="tip-row">
+              <div class="note-stack">
+                <div class="note-item">
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-                  <div><strong>Qual porta USB-C usar?</strong> Em placas com duas portas, olhe atrás: use a porta <strong>UART / COM</strong> (a que <em>não</em> está escrita <code>USB OTG</code>).</div>
+                  <div><strong>Qual porta USB-C usar?</strong> Em placas com 2 portas, use a porta <strong>UART / COM</strong> (a que <em>não</em> diz <span class="inline-code">USB OTG</span> atrás).</div>
                 </div>
-                <div class="tip-row warn">
+                <div class="note-item warn">
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-                  <div><strong>Cuidado com pinos sem solda:</strong> apenas encaixar a barra de pinos na placa sem soldar não dá contato confiável. Ou compre soldada, ou leve em uma eletrônica de bairro (solda em 5 minutos).</div>
+                  <div><strong>Pinos sem solda não bastam:</strong> só encaixar a barra sem soldar gera mau contato. Compre soldada ou leve a uma eletrônica (soldam em 5 min).</div>
                 </div>
-                <div class="tip-row">
+                <div class="note-item">
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-                  <div><strong>Confirmando no Windows:</strong> ao plugar o cabo de dados na porta UART, deve aparecer uma porta serial (ex.: <code>COM3</code> / <code>CH343</code>) no Gerenciador de Dispositivos.</div>
+                  <div><strong>Teste no Windows:</strong> ao plugar, deve surgir uma porta serial (ex.: <span class="inline-code">COM3</span> / <span class="inline-code">CH343</span>).</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Passo 3: Sozinho vs Com IA -->
-        <div class="tutorial-step">
-          <div class="step-header">
-            <span class="step-num">3</span>
-            <h3>Como instalar: fazer sozinho ou pedir para uma IA</h3>
+        <!-- 3. Solo vs IA -->
+        <div class="tut-block">
+          <div class="tut-head">
+            <span class="tut-num">3</span>
+            <h3>Como instalar: sozinho ou com ajuda de IA</h3>
           </div>
-          <div class="panel">
-            <div class="segmented" role="tablist" aria-label="Escolher modo de instalação">
-              <button class="seg-btn active" id="tab-solo" type="button" role="tab" aria-selected="true">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                Fazer sozinho (2 min)
-              </button>
-              <button class="seg-btn" id="tab-ai" type="button" role="tab" aria-selected="false">
-                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                Pedir para uma IA (prompts prontos)
-              </button>
+          <div class="bento">
+            <div class="seg-control" id="seg-install" data-active="0" role="tablist" aria-label="Modo de instalação">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" id="tab-solo" role="tab" aria-selected="true">Fazer sozinho</button>
+              <button type="button" id="tab-ai" role="tab" aria-selected="false">Pedir para IA</button>
             </div>
 
             <div id="pane-solo">
-              <ol class="steps-list">
-                <li>
-                  <span class="mini-num">1</span>
-                  <div>Baixe o firmware pronto <code>ESP32-S3-N16R8-OLED_factory_0x0000.bin</code> dentro da pasta <code>bin/ESP32-S3-N16R8-OLED/</code> no repositório GitHub abaixo.</div>
-                </li>
-                <li>
-                  <span class="mini-num">2</span>
-                  <div>Abra o <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener noreferrer" style="color:var(--blue); font-weight:600;">ESPtool Web</a> no Chrome/Edge, clique em <strong>Connect</strong>, escolha a porta <code>COM</code> do ESP32, defina endereço <code>0x0000</code>, selecione o <code>.bin</code> e clique em <strong>Program</strong>.</div>
-                </li>
-                <li>
-                  <span class="mini-num">3</span>
-                  <div>Crie sua carteira BTC própria (ex.: <strong>BlueWallet</strong>), guarde as <strong>12 palavras em papel offline</strong> e copie apenas seu endereço público <code>bc1q...</code>.</div>
-                </li>
-                <li>
-                  <span class="mini-num">4</span>
-                  <div>No celular, conecte no Wi-Fi <code>NerdMinerAP</code> (senha <code>MineYourCoins</code>), abra <code>http://192.168.4.1</code> e preencha: seu Wi-Fi <strong>2.4 GHz</strong>, Pool <code>pool.nerdminers.org</code>, Porta <code>3333</code>, Senha <code>x</code>, endereço <code>bc1q...</code>, TimeZone <code>-3</code> e clique em <strong>Save</strong>.</div>
-                </li>
+              <ol class="solo-list">
+                <li><span class="step-badge">1</span><div>Baixe <span class="inline-code">ESP32-S3-N16R8-OLED_factory_0x0000.bin</span> na pasta <span class="inline-code">bin/ESP32-S3-N16R8-OLED/</span> do GitHub abaixo.</div></li>
+                <li><span class="step-badge">2</span><div>Abra o <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener noreferrer" style="color:var(--blue); font-weight:600; text-decoration:none;">ESPtool Web</a> no Chrome/Edge, conecte na porta <span class="inline-code">COM</span>, endereço <span class="inline-code">0x0000</span>, selecione o <span class="inline-code">.bin</span> e clique em <strong>Program</strong>.</div></li>
+                <li><span class="step-badge">3</span><div>Crie uma carteira BTC própria (ex.: <strong>BlueWallet</strong>), anote as <strong>12 palavras no papel</strong> e copie só o endereço <span class="inline-code">bc1q...</span>.</div></li>
+                <li><span class="step-badge">4</span><div>No celular, entre no Wi-Fi <span class="inline-code">NerdMinerAP</span> (senha <span class="inline-code">MineYourCoins</span>), abra <span class="inline-code">http://192.168.4.1</span> e configure: Wi-Fi <strong>2.4 GHz</strong>, Pool <span class="inline-code">pool.nerdminers.org</span>, Porta <span class="inline-code">3333</span>, Senha <span class="inline-code">x</span>, endereço <span class="inline-code">bc1q...</span>, TimeZone <span class="inline-code">-3</span> e <strong>Save</strong>.</div></li>
               </ol>
             </div>
 
             <div id="pane-ai" class="hidden">
-              <p style="margin:0 0 16px; font-size:0.93rem; color:var(--ink-muted);">
-                Se quiser usar uma IA para configurar, compilar ou adaptar o projeto ao seu modelo de placa e pinos, copie e cole um dos prompts abaixo (troque os dados se sua placa/tela for diferente):
+              <p style="margin:0 0 16px; font-size:0.93rem; color:var(--ink-2);">
+                Copie e cole um dos prompts abaixo na sua IA favorita (ajuste o modelo se sua placa ou tela for diferente):
               </p>
-              <div class="prompt-grid">
+              <div class="prompt-list">
                 <div class="prompt-card">
-                  <div class="prompt-head">
-                    <span class="prompt-title">Prompt 1 — Instalação guiada passo a passo</span>
-                    <button type="button" class="copy-btn" data-copy="p1">Copiar prompt</button>
-                  </div>
+                  <div class="prompt-head"><span>Prompt 1 — Instalação guiada passo a passo</span><button type="button" class="copy-btn" data-copy="p1">Copiar</button></div>
                   <pre class="prompt-text" id="p1">Tenho um ESP32-S3-WROOM-1 N16R8 e uma tela OLED 0.96" I2C 128x64 (SSD1306). Quero instalar o NerdMiner_v2 nesse ESP32. Como usar com OLED precisa de configurações adicionais, me guie por partes, passo a passo (ligação dos pinos, porta USB certa, instalação do PlatformIO, configuração do código e gravação).</pre>
                 </div>
-
                 <div class="prompt-card">
-                  <div class="prompt-head">
-                    <span class="prompt-title">Prompt 2 — Mudar pinos, girar tela ou alternar automático</span>
-                    <button type="button" class="copy-btn" data-copy="p2">Copiar prompt</button>
-                  </div>
+                  <div class="prompt-head"><span>Prompt 2 — Mudar pinos, girar tela ou alternar automático</span><button type="button" class="copy-btn" data-copy="p2">Copiar</button></div>
                   <pre class="prompt-text" id="p2">No meu projeto NerdMiner_v2 para ESP32-S3 N16R8 + OLED SSD1306, faça estas alterações e grave na placa sem apagar meu Wi-Fi/carteira:
 - SDA no GPIO 8 e SCL no GPIO 15
 - Tela girada 180 graus (U8G2_R2)
 - Alternância automática: 40 segundos na tela principal e 10 segundos na tela de estatísticas.</pre>
                 </div>
-
                 <div class="prompt-card">
-                  <div class="prompt-head">
-                    <span class="prompt-title">Prompt 3 — Resolver tela preta ou porta COM não reconhecida</span>
-                    <button type="button" class="copy-btn" data-copy="p3">Copiar prompt</button>
-                  </div>
+                  <div class="prompt-head"><span>Prompt 3 — Resolver tela preta ou porta COM</span><button type="button" class="copy-btn" data-copy="p3">Copiar</button></div>
                   <pre class="prompt-text" id="p3">Gravei o NerdMiner no meu ESP32-S3, o Wi-Fi NerdMinerAP aparece no celular, mas a tela OLED continua preta. Me ajude a diagnosticar usando o monitor serial (scan I2C nos meus pinos, checar se precisa de SW_I2C e checar continuidade/voltagem com multímetro). Vou mandar foto da ligação.</pre>
                 </div>
               </div>
@@ -2376,68 +1937,53 @@
           </div>
         </div>
 
-        <!-- Passo 4: Dicas rápidas + Links -->
-        <div class="tutorial-step" style="margin-bottom:0;">
-          <div class="step-header">
-            <span class="step-num">4</span>
-            <h3>Dicas essenciais e seu case de papelão</h3>
+        <!-- 4. Dicas + Links -->
+        <div class="tut-block">
+          <div class="tut-head">
+            <span class="tut-num">4</span>
+            <h3>Dicas rápidas e case de papelão</h3>
           </div>
-
           <div class="tips-4">
-            <div class="mini-tip">
-              <strong>Somente Wi-Fi 2.4 GHz</strong>
-              O ESP32-S3 não enxerga redes 5 GHz. Se não conectar, escolha a rede 2.4G da sua casa.
-            </div>
-            <div class="mini-tip">
-              <strong>12 palavras nunca online</strong>
-              Use apenas o endereço público <code>bc1q...</code>. Jamais digite sua frase de recuperação no aparelho ou em sites.
-            </div>
-            <div class="mini-tip">
-              <strong>Ventilação no case</strong>
-              A placa fica levemente morna minerando 24h. Faça pequenas aberturas de ar na sua caixinha.
-            </div>
-            <div class="mini-tip">
-              <strong>Reset fácil</strong>
-              Trocou de Wi-Fi ou carteira? Segure o botão <code>BOOT</code> da placa por 5 segundos para reabrir o <code>NerdMinerAP</code>.
-            </div>
+            <div class="tip-tile"><strong>Só Wi-Fi 2.4 GHz</strong>O ESP32-S3 não enxerga redes 5 GHz.</div>
+            <div class="tip-tile"><strong>12 palavras offline</strong>Nunca digite sua seed em sites ou no aparelho.</div>
+            <div class="tip-tile"><strong>Ventilação no case</strong>Deixe aberturas de ar — a placa fica morna ligada 24h.</div>
+            <div class="tip-tile"><strong>Reset rápido</strong>Segure o botão <span class="inline-code">BOOT</span> por 5s para reabrir o Wi-Fi de setup.</div>
           </div>
-
           <div class="cta-grid">
-            <div class="cta-card">
+            <div class="cta-tile">
               <div>
-                <div class="kicker" style="margin-bottom:6px;">Código &amp; Firmware</div>
-                <h3>Repositório do Projeto no GitHub</h3>
-                <p>Baixe os arquivos <code>.bin</code> prontos, veja o código adaptado em <code>esp32S3Oled.h</code> e consulte o guia técnico completo em português.</p>
+                <h3>Repositório no GitHub</h3>
+                <p>Baixe os arquivos <span class="inline-code">.bin</span> prontos, consulte o código adaptado e o guia técnico completo em português.</p>
               </div>
-              <a href="https://github.com/henriqueperesdesouza/NerdMiner-ESP32-S3-OLED" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-                Abrir repositório no GitHub
-                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
-              </a>
+              <div>
+                <a href="https://github.com/henriqueperesdesouza/NerdMiner-ESP32-S3-OLED" target="_blank" rel="noopener noreferrer" class="btn btn-dark">
+                  Abrir GitHub
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                </a>
+              </div>
             </div>
-
-            <div class="cta-card featured">
+            <div class="cta-tile aqua-cta">
               <div>
-                <div class="kicker" style="margin-bottom:6px; color:var(--sun-bright);">Case DIY Gratuito</div>
                 <h3>Planejador de Caixa de Papelão</h3>
-                <p>Sem impressora 3D? Use o planejador interativo criado para este projeto para gerar as medidas e montar seu gabinete de papelão sob medida.</p>
+                <p>Sem impressora 3D? Projete e monte um case de papelão sob medida para o seu ESP32-S3 com tela OLED.</p>
               </div>
-              <a href="https://sites.google.com/view/nerdminer-caixa-de-papelao/full-page-embed" target="_blank" rel="noopener noreferrer" class="btn btn-sun">
-                Abrir planejador de case
-                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
-              </a>
+              <div>
+                <a href="https://sites.google.com/view/nerdminer-caixa-de-papelao/full-page-embed" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
+                  Abrir planejador
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 06: QUIZ -->
-    <section class="section section-alt reveal" id="quiz">
+    <!-- QUIZ -->
+    <section class="section section-soft reveal" id="quiz">
       <div class="container">
         <div class="section-head">
-          <div class="kicker">06 / Desafio Final</div>
-          <h2>Teste o que você <span class="hl">aprendeu</span></h2>
-          <p class="lead">Três perguntas rápidas para fixar os conceitos principais de Bitcoin, Blockchain e mineração.</p>
+          <h2>Quiz rápido. <span class="muted">Três perguntas para fixar.</span></h2>
         </div>
 
         <div class="quiz-list" id="quiz-container"></div>
@@ -2447,7 +1993,7 @@
             <strong id="quiz-score-text">Pontuação: 0 / 3</strong>
             <div class="sub" id="quiz-score-msg">Responda às 3 perguntas acima para conferir o resultado.</div>
           </div>
-          <button type="button" class="btn btn-glass btn-sm" id="btn-quiz-reset">Refazer quiz</button>
+          <button type="button" class="btn btn-glass-dark btn-sm" id="btn-quiz-reset">Refazer</button>
         </div>
       </div>
     </section>
@@ -2455,8 +2001,8 @@
 
   <footer>
     <div class="footer-inner">
-      <span>Guia educativo &amp; tutorial do projeto <a href="https://github.com/henriqueperesdesouza/NerdMiner-ESP32-S3-OLED" target="_blank" rel="noopener noreferrer">NerdMiner-ESP32-S3-OLED</a></span>
-      <span>Criado por <a href="https://github.com/henriqueperesdesouza" target="_blank" rel="noopener noreferrer">henriqueperesdesouza</a></span>
+      <span><a href="https://github.com/henriqueperesdesouza/NerdMiner-ESP32-S3-OLED" target="_blank" rel="noopener noreferrer">NerdMiner-ESP32-S3-OLED</a></span>
+      <span>Feito por <a href="https://github.com/henriqueperesdesouza" target="_blank" rel="noopener noreferrer">henriqueperesdesouza</a></span>
     </div>
   </footer>
 
@@ -2467,9 +2013,7 @@
     const ICON_UNLINK = '<svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.8 12.2l.7-.7a5 5 0 0 0-7-7l-.7.7"/><path d="M5.2 11.8l-.7.7a5 5 0 0 0 7 7l.7-.7"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // =========================================================================
-    // 1. Scroll progress bar, active nav & reveals
-    // =========================================================================
+    // 1. Scroll progress, active nav, reveals
     const progressBar = document.getElementById('progress-bar');
     const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
     const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
@@ -2490,164 +2034,136 @@
     const reveals = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window && !prefersReduced) {
       const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
-        });
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
       }, { threshold: 0.08 });
       reveals.forEach((el) => io.observe(el));
     } else {
       reveals.forEach((el) => el.classList.add('visible'));
     }
 
-    // Subtle 3D tilt on desktop hover
-    if (!prefersReduced && window.matchMedia('(hover: hover)').matches) {
-      document.querySelectorAll('.tilt-card').forEach((card) => {
-        card.addEventListener('pointermove', (e) => {
-          const r = card.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width - 0.5;
-          const py = (e.clientY - r.top) / r.height - 0.5;
-          card.style.transform = `perspective(700px) rotateY(${px * 6}deg) rotateX(${-py * 6}deg) translateY(-2px)`;
-        });
-        card.addEventListener('pointerleave', () => {
-          card.style.transform = '';
-        });
-      });
-    }
-
-    // =========================================================================
-    // 2. Hero Three.js Interactive 3D Scene (with Canvas 2D offline fallback)
-    // =========================================================================
+    // 2. Seamless Three.js 3D Sculpture on Light Canvas
     function initHero3D() {
       const canvas = document.getElementById('hero-canvas');
-      const stage = canvas.parentElement;
-      if (!canvas || !stage) return;
-
-      if (typeof THREE === 'undefined') {
-        initHero2DFallback(canvas, stage);
-        return;
-      }
+      const wrap = canvas.parentElement;
+      if (!canvas || !wrap) return;
+      if (typeof THREE === 'undefined') { initHero2DFallback(canvas, wrap); return; }
 
       let renderer;
       try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      } catch (err) {
-        initHero2DFallback(canvas, stage);
-        return;
-      }
+      } catch (e) { initHero2DFallback(canvas, wrap); return; }
 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x000000, 0);
+
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-      camera.position.set(0, 0.3, 6.2);
+      const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+      camera.position.set(0, 0.45, 7.6);
 
-      const group = new THREE.Group();
-      scene.add(group);
+      const root = new THREE.Group();
+      scene.add(root);
 
-      // Lights
-      scene.add(new THREE.AmbientLight(0xdaf6f8, 0.75));
-      const keyLight = new THREE.PointLight(0x2dd4bf, 1.8, 20);
-      keyLight.position.set(4, 3.5, 4);
-      scene.add(keyLight);
-      const blueLight = new THREE.PointLight(0x38bdf8, 1.5, 20);
-      blueLight.position.set(-4, -2.5, 3);
-      scene.add(blueLight);
-      const sunLight = new THREE.PointLight(0xfacc15, 1.2, 14);
-      sunLight.position.set(0, 1.2, 2.8);
-      scene.add(sunLight);
+      // Studio lighting calibrated for pure white backdrop
+      scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+      const key = new THREE.DirectionalLight(0xffffff, 1.5);
+      key.position.set(5, 7, 6);
+      scene.add(key);
+      const rimAqua = new THREE.PointLight(0x14b8a6, 2.2, 22);
+      rimAqua.position.set(-4, -1, 4);
+      scene.add(rimAqua);
+      const rimBlue = new THREE.PointLight(0x0ea5e9, 2.0, 22);
+      rimBlue.position.set(4, 2, -2);
+      scene.add(rimBlue);
 
-      // Central faceted yellow core
-      const coreGeo = new THREE.OctahedronGeometry(0.95, 0);
-      const coreMat = new THREE.MeshStandardMaterial({
-        color: 0xfacc15,
-        emissive: 0xca8a04,
-        emissiveIntensity: 0.35,
-        roughness: 0.25,
-        metalness: 0.72,
-        flatShading: true
+      // Brushed-gold sculptural ring + faceted crystal core (the touch of yellow)
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xf5b700,
+        roughness: 0.24,
+        metalness: 0.68
       });
-      const core = new THREE.Mesh(coreGeo, coreMat);
-      group.add(core);
+      const ringCore = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.20, 28, 84), goldMat);
+      ringCore.rotation.x = 0.25;
+      root.add(ringCore);
 
-      // Outer aqua geodesic wireframe shell
-      const shellGeo = new THREE.IcosahedronGeometry(1.55, 1);
-      const shellWire = new THREE.WireframeGeometry(shellGeo);
-      const shellMat = new THREE.LineBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.55 });
-      const shell = new THREE.LineSegments(shellWire, shellMat);
-      group.add(shell);
-
-      // Orbit rings
-      const ring1 = new THREE.Mesh(
-        new THREE.TorusGeometry(2.35, 0.012, 8, 96),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4 })
+      const gemCore = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.46, 0),
+        new THREE.MeshPhysicalMaterial({
+          color: 0xfde047,
+          roughness: 0.12,
+          metalness: 0.2,
+          clearcoat: 1.0,
+          flatShading: true
+        })
       );
-      ring1.rotation.x = Math.PI * 0.42;
-      ring1.rotation.y = Math.PI * 0.12;
-      group.add(ring1);
+      root.add(gemCore);
 
-      const ring2 = new THREE.Mesh(
-        new THREE.TorusGeometry(2.65, 0.01, 8, 96),
-        new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.28 })
+      // Slender orbital glass rings
+      const orbitA = new THREE.Mesh(
+        new THREE.TorusGeometry(2.15, 0.014, 10, 110),
+        new THREE.MeshBasicMaterial({ color: 0x0d9488, transparent: true, opacity: 0.34 })
       );
-      ring2.rotation.x = -Math.PI * 0.32;
-      ring2.rotation.z = Math.PI * 0.22;
-      group.add(ring2);
+      orbitA.rotation.x = Math.PI * 0.43;
+      orbitA.rotation.y = 0.18;
+      root.add(orbitA);
 
-      // 3 orbiting translucent blockchain block cubes
-      const blockGeo = new THREE.BoxGeometry(0.56, 0.56, 0.56);
-      const edgeGeo = new THREE.EdgesGeometry(blockGeo);
-      const blocks = [0, 1, 2].map((idx) => {
-        const bGroup = new THREE.Group();
+      const orbitB = new THREE.Mesh(
+        new THREE.TorusGeometry(2.65, 0.011, 10, 110),
+        new THREE.MeshBasicMaterial({ color: 0x0071e3, transparent: true, opacity: 0.22 })
+      );
+      orbitB.rotation.x = -Math.PI * 0.38;
+      orbitB.rotation.z = -0.25;
+      root.add(orbitB);
+
+      // 4 frosted aqua & sky-blue translucent 3D blocks
+      const cubeGeo = new THREE.BoxGeometry(0.62, 0.62, 0.62);
+      const edgeGeo = new THREE.EdgesGeometry(cubeGeo);
+      const colors = [0x14b8a6, 0x0ea5e9, 0x0d9488, 0x38bdf8];
+      const blocks = colors.map((col, i) => {
+        const g = new THREE.Group();
         const mesh = new THREE.Mesh(
-          blockGeo,
+          cubeGeo,
           new THREE.MeshPhysicalMaterial({
-            color: idx === 1 ? 0x38bdf8 : 0x14b8a6,
+            color: col,
             transparent: true,
-            opacity: 0.28,
-            roughness: 0.15,
-            metalness: 0.1
+            opacity: 0.48,
+            roughness: 0.14,
+            metalness: 0.05,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.1
           })
         );
         const edges = new THREE.LineSegments(
           edgeGeo,
-          new THREE.LineBasicMaterial({ color: idx === 1 ? 0x7dd3fc : 0x5eead4 })
+          new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 })
         );
-        bGroup.add(mesh, edges);
-        group.add(bGroup);
-        return { obj: bGroup, angle: (idx * Math.PI * 2) / 3, radius: 2.35, tilt: idx === 1 ? 0.55 : -0.35 };
+        g.add(mesh, edges);
+        root.add(g);
+        return {
+          g,
+          angle: (i * Math.PI * 2) / colors.length,
+          radius: i % 2 === 0 ? 2.15 : 2.65,
+          speed: i % 2 === 0 ? 0.36 : -0.26,
+          yAmp: i % 2 === 0 ? 0.55 : 0.9
+        };
       });
 
-      // Dynamic connector lines between core and orbiting blocks
-      const linkPositions = new Float32Array(3 * 2 * 3);
-      const linkGeo = new THREE.BufferGeometry();
-      linkGeo.setAttribute('position', new THREE.BufferAttribute(linkPositions, 3));
-      const linkLines = new THREE.LineSegments(
-        linkGeo,
-        new THREE.LineBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.45 })
-      );
-      group.add(linkLines);
-
-      // Ambient floating particle nodes
-      const pCount = 90;
-      const pPos = new Float32Array(pCount * 3);
-      for (let i = 0; i < pCount; i++) {
-        const r = 2.6 + Math.random() * 2.2;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        pPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-        pPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-        pPos[i * 3 + 2] = r * Math.cos(phi);
-      }
-      const pGeo = new THREE.BufferGeometry();
-      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-      const particles = new THREE.Points(
-        pGeo,
-        new THREE.PointsMaterial({ color: 0x5eead4, size: 0.045, transparent: true, opacity: 0.65 })
-      );
-      scene.add(particles);
+      // Subtle floating spheres
+      const dotMatAqua = new THREE.MeshBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.55 });
+      const dotMatBlue = new THREE.MeshBasicMaterial({ color: 0x0071e3, transparent: true, opacity: 0.45 });
+      const dotGeo = new THREE.SphereGeometry(0.055, 16, 16);
+      const dots = Array.from({ length: 14 }, (_, i) => {
+        const m = new THREE.Mesh(dotGeo, i % 2 === 0 ? dotMatAqua : dotMatBlue);
+        const r = 1.6 + Math.random() * 1.9;
+        const a = Math.random() * Math.PI * 2;
+        const y = (Math.random() - 0.5) * 2.1;
+        m.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+        root.add(m);
+        return { m, baseY: y, phase: Math.random() * Math.PI * 2 };
+      });
 
       function resize() {
-        const w = stage.clientWidth;
-        const h = stage.clientHeight;
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
         renderer.setSize(w, h, false);
         camera.aspect = w / Math.max(1, h);
         camera.updateProjectionMatrix();
@@ -2655,102 +2171,80 @@
       resize();
       window.addEventListener('resize', resize);
 
-      let targetX = 0, targetY = 0;
-      let pointerX = 0, pointerY = 0;
-      stage.addEventListener('pointermove', (e) => {
-        const rect = stage.getBoundingClientRect();
-        targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.9;
-        targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.6;
+      let tx = 0, ty = 0, px = 0, py = 0;
+      wrap.addEventListener('pointermove', (e) => {
+        const r = wrap.getBoundingClientRect();
+        tx = ((e.clientX - r.left) / r.width - 0.5) * 0.55;
+        ty = ((e.clientY - r.top) / r.height - 0.5) * 0.38;
       });
-      stage.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; });
+      wrap.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
 
       let inView = true;
       if ('IntersectionObserver' in window) {
-        new IntersectionObserver((entries) => {
-          inView = entries[0].isIntersecting;
-        }, { threshold: 0 }).observe(stage);
+        new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; }, { threshold: 0 }).observe(wrap);
       }
 
       const clock = new THREE.Clock();
-      function renderFrame(t) {
-        core.rotation.y = t * 0.45;
-        core.rotation.x = t * 0.25;
-        shell.rotation.y = -t * 0.18;
-        shell.rotation.z = t * 0.11;
-        ring1.rotation.z = t * 0.12;
-        ring2.rotation.y = -t * 0.1;
-        particles.rotation.y = t * 0.04;
+      function frame(t) {
+        ringCore.rotation.y = t * 0.35;
+        ringCore.rotation.z = Math.sin(t * 0.3) * 0.14;
+        gemCore.rotation.y = -t * 0.6;
+        gemCore.rotation.x = t * 0.4;
+        orbitA.rotation.z = t * 0.08;
+        orbitB.rotation.y = -t * 0.07;
 
-        const attr = linkGeo.attributes.position;
         blocks.forEach((b, i) => {
-          const a = b.angle + t * 0.36;
-          const x = Math.cos(a) * b.radius;
-          const y = Math.sin(a * 1.15) * 0.85 * b.tilt + Math.sin(t + i) * 0.18;
-          const z = Math.sin(a) * b.radius;
-          b.obj.position.set(x, y, z);
-          b.obj.rotation.x = t * 0.6 + i;
-          b.obj.rotation.y = t * 0.8 + i;
-          attr.setXYZ(i * 2, 0, 0, 0);
-          attr.setXYZ(i * 2 + 1, x, y, z);
+          const a = b.angle + t * b.speed;
+          b.g.position.set(Math.cos(a) * b.radius, Math.sin(a * 1.1) * b.yAmp, Math.sin(a) * b.radius);
+          b.g.rotation.x = t * 0.45 + i;
+          b.g.rotation.y = t * 0.55 + i;
         });
-        attr.needsUpdate = true;
 
-        pointerX += (targetX - pointerX) * 0.06;
-        pointerY += (targetY - pointerY) * 0.06;
-        group.rotation.y = pointerX;
-        group.rotation.x = pointerY;
+        dots.forEach((d) => {
+          d.m.position.y = d.baseY + Math.sin(t * 0.9 + d.phase) * 0.14;
+        });
+
+        px += (tx - px) * 0.05;
+        py += (ty - py) * 0.05;
+        root.rotation.y = px;
+        root.rotation.x = py;
         renderer.render(scene, camera);
       }
 
-      renderFrame(1.1);
+      frame(1.4);
       if (prefersReduced) return;
-
-      function animate() {
-        requestAnimationFrame(animate);
-        if (!inView) return;
-        renderFrame(clock.getElapsedTime());
-      }
-      animate();
+      (function loop() {
+        requestAnimationFrame(loop);
+        if (inView) frame(clock.getElapsedTime());
+      })();
     }
 
-    function initHero2DFallback(canvas, stage) {
+    function initHero2DFallback(canvas, wrap) {
       const ctx = canvas.getContext('2d');
       function draw(t) {
-        const w = (canvas.width = stage.clientWidth * 2);
-        const h = (canvas.height = stage.clientHeight * 2);
+        const w = (canvas.width = wrap.clientWidth * 2);
+        const h = (canvas.height = wrap.clientHeight * 2);
         ctx.clearRect(0, 0, w, h);
-        const cx = w / 2, cy = h / 2;
-        const r = Math.min(w, h) * 0.32;
-        ctx.strokeStyle = 'rgba(45,212,191,0.4)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, r * 1.25, r * 0.6, 0.3, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = '#FACC15';
-        ctx.beginPath();
-        ctx.arc(cx, cy, r * 0.28, 0, Math.PI * 2);
-        ctx.fill();
-        for (let i = 0; i < 3; i++) {
-          const a = t * 0.0007 + (i * Math.PI * 2) / 3;
-          const bx = cx + Math.cos(a) * r * 1.25;
-          const by = cy + Math.sin(a) * r * 0.6;
-          ctx.fillStyle = '#14B8A6';
-          ctx.fillRect(bx - 14, by - 14, 28, 28);
+        const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
+        ctx.strokeStyle = 'rgba(13,148,136,0.3)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.5, r * 0.55, 0.25, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#F5B700'; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.38, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          const a = t * 0.0006 + (i * Math.PI) / 2;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(20,184,166,0.65)' : 'rgba(14,165,233,0.65)';
+          ctx.fillRect(cx + Math.cos(a) * r * 1.5 - 16, cy + Math.sin(a) * r * 0.55 - 16, 32, 32);
         }
         if (!prefersReduced) requestAnimationFrame(draw);
       }
       requestAnimationFrame(draw);
     }
 
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', initHero3D);
-    } else {
-      setTimeout(initHero3D, 0);
-    }
+    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initHero3D);
+    else setTimeout(initHero3D, 0);
 
-    // =========================================================================
-    // 3. Pure-JS synchronous SHA-256 (works offline and over file://)
-    // =========================================================================
+    // 3. Pure-JS synchronous SHA-256
     function sha256(ascii) {
       function rightRotate(value, amount) {
         return (value >>> amount) | (value << (32 - amount));
@@ -2760,7 +2254,6 @@
       const utf8 = unescape(encodeURIComponent(ascii));
       const words = [];
       const asciiBitLength = utf8.length * 8;
-
       let hash = sha256.h = sha256.h || [];
       let k = sha256.k = sha256.k || [];
       let primeCounter = k.length;
@@ -2772,55 +2265,36 @@
           k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
         }
       }
-
       let msg = utf8 + '\x80';
       while ((msg.length % 64) - 56) msg += '\x00';
-      for (let i = 0; i < msg.length; i++) {
-        const j = msg.charCodeAt(i);
-        words[i >> 2] |= j << ((3 - (i % 4)) * 8);
-      }
+      for (let i = 0; i < msg.length; i++) words[i >> 2] |= msg.charCodeAt(i) << ((3 - (i % 4)) * 8);
       words[words.length] = (asciiBitLength / maxWord) | 0;
       words[words.length] = asciiBitLength;
-
       const h = hash.slice(0, 8);
       for (let j = 0; j < words.length; ) {
         const w = words.slice(j, (j += 16));
         const oldHash = h.slice(0);
         for (let i = 0; i < 64; i++) {
-          const w15 = w[i - 15], w2 = w[i - 2];
-          const a = h[0], e = h[4];
+          const w15 = w[i - 15], w2 = w[i - 2], a = h[0], e = h[4];
           const temp1 = h[7]
             + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
-            + ((e & h[5]) ^ (~e & h[6]))
-            + k[i]
-            + (w[i] = i < 16 ? w[i] : (
-                w[i - 16]
-                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
-                + w[i - 7]
-                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
-              ) | 0);
-          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
-            + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
-          h.unshift((temp1 + temp2) | 0);
-          h.pop();
-          h[4] = (h[4] + temp1) | 0;
+            + ((e & h[5]) ^ (~e & h[6])) + k[i]
+            + (w[i] = i < 16 ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+          h.unshift((temp1 + temp2) | 0); h.pop(); h[4] = (h[4] + temp1) | 0;
         }
         for (let i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
       }
-
       let out = '';
-      for (let i = 0; i < 8; i++) {
-        for (let j = 3; j + 1; j--) {
-          const b = (h[i] >> (j * 8)) & 255;
-          out += (b < 16 ? '0' : '') + b.toString(16);
-        }
+      for (let i = 0; i < 8; i++) for (let j = 3; j + 1; j--) {
+        const b = (h[i] >> (j * 8)) & 255;
+        out += (b < 16 ? '0' : '') + b.toString(16);
       }
       return out;
     }
 
-    // =========================================================================
-    // 4. Chapter 1 interactions
-    // =========================================================================
+    // 4. Sliding Segmented Controls
+    const segCompare = document.getElementById('seg-compare');
     const tabBank = document.getElementById('tab-bank');
     const tabBtc = document.getElementById('tab-btc');
     const svgBank = document.getElementById('svg-bank');
@@ -2828,26 +2302,43 @@
     const compareCaption = document.getElementById('compare-caption');
 
     function setCompare(isBtc) {
-      tabBank.classList.toggle('active', !isBtc);
-      tabBtc.classList.toggle('active', isBtc);
+      segCompare.dataset.active = isBtc ? '1' : '0';
       tabBank.setAttribute('aria-selected', String(!isBtc));
       tabBtc.setAttribute('aria-selected', String(isBtc));
       svgBank.classList.toggle('hidden', isBtc);
       svgBtc.classList.toggle('hidden', !isBtc);
       compareCaption.textContent = isBtc
         ? 'No Bitcoin, milhares de computadores independentes validam juntos as mesmas regras matemáticas — sem dono e sem intermediário.'
-        : 'No modelo tradicional, um banco intermediário confere o saldo, aprova a transferência e mantém a única cópia oficial do livro de contas.';
+        : 'No modelo tradicional, um banco confere o saldo, aprova a transferência e guarda o único livro oficial.';
     }
     tabBank.addEventListener('click', () => setCompare(false));
     tabBtc.addEventListener('click', () => setCompare(true));
 
-    document.querySelectorAll('.concept-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        const isOpen = card.classList.toggle('open');
-        card.setAttribute('aria-expanded', String(isOpen));
+    const segInstall = document.getElementById('seg-install');
+    const tabSolo = document.getElementById('tab-solo');
+    const tabAi = document.getElementById('tab-ai');
+    const paneSolo = document.getElementById('pane-solo');
+    const paneAi = document.getElementById('pane-ai');
+
+    function setInstall(isAi) {
+      segInstall.dataset.active = isAi ? '1' : '0';
+      tabSolo.setAttribute('aria-selected', String(!isAi));
+      tabAi.setAttribute('aria-selected', String(isAi));
+      paneSolo.classList.toggle('hidden', isAi);
+      paneAi.classList.toggle('hidden', !isAi);
+    }
+    tabSolo.addEventListener('click', () => setInstall(false));
+    tabAi.addEventListener('click', () => setInstall(true));
+
+    // Concept tiles
+    document.querySelectorAll('.concept-tile').forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const isOpen = tile.classList.toggle('open');
+        tile.setAttribute('aria-expanded', String(isOpen));
       });
     });
 
+    // Satoshi slider
     const satsSlider = document.getElementById('sats-slider');
     const satsOut = document.getElementById('sats-out');
     function updateSats() {
@@ -2857,21 +2348,14 @@
     satsSlider.addEventListener('input', updateSats);
     updateSats();
 
-    // =========================================================================
-    // 5. Chapter 2: Interactive Blockchain
-    // =========================================================================
+    // 5. Blockchain Lab
     const originalData = [
       'Ana pagou 0,5 BTC para Beto',
       'Beto pagou 0,2 BTC para Carla',
       'Carla pagou 0,1 BTC para João'
     ];
     const GENESIS = '000000000000';
-    const inputs = [
-      document.getElementById('data-0'),
-      document.getElementById('data-1'),
-      document.getElementById('data-2')
-    ];
-
+    const inputs = [document.getElementById('data-0'), document.getElementById('data-1'), document.getElementById('data-2')];
     const expectedPrev = [GENESIS];
     for (let i = 0; i < 3; i++) {
       const h = sha256(`B${i + 1}|${expectedPrev[i]}|${originalData[i]}`).slice(0, 12);
@@ -2887,7 +2371,6 @@
         const dataChanged = inputs[i].value !== originalData[i];
         const currentHash = sha256(`B${i + 1}|${storedPrev}|${inputs[i].value}`).slice(0, 12);
         currentHashes.push(currentHash);
-
         const isValid = prevMatches && !dataChanged && brokenAt === -1;
         if (!isValid && brokenAt === -1) brokenAt = i;
 
@@ -2895,7 +2378,6 @@
         const badgeEl = document.getElementById(`badge-${i}`);
         const prevEl = document.getElementById(`prev-${i}`);
         const hashEl = document.getElementById(`hash-${i}`);
-
         blockEl.classList.toggle('invalid', !isValid);
         badgeEl.innerHTML = isValid ? `${ICON_CHECK} Válido` : `${ICON_X} Fraude`;
         prevEl.textContent = i === 0 ? `${GENESIS} (início)` : storedPrev;
@@ -2909,34 +2391,24 @@
           linkEl.classList.toggle('broken', !prevMatches);
         }
       }
-
-      const globalStatus = document.getElementById('chain-global-status');
+      const status = document.getElementById('chain-global-status');
       const explain = document.getElementById('chain-explain');
       if (brokenAt === -1) {
-        globalStatus.className = 'status-chip valid';
-        globalStatus.innerHTML = `${ICON_CHECK}<span>Corrente íntegra — todos os blocos válidos</span>`;
-        explain.innerHTML = '<strong>Dica:</strong> clique em <em>Tentar fraudar o Bloco #1</em> ou edite qualquer campo acima para observar o efeito dominó na corrente.';
+        status.className = 'status-pill valid';
+        status.innerHTML = `${ICON_CHECK}<span>Corrente íntegra</span>`;
+        explain.innerHTML = 'Clique em <strong>Tentar fraudar Bloco #1</strong> ou edite qualquer transação para ver o efeito dominó na corrente.';
       } else {
-        globalStatus.className = 'status-chip invalid';
-        globalStatus.innerHTML = `${ICON_X}<span>Fraude detectada — corrente quebrada no Bloco #${brokenAt + 1}</span>`;
-        explain.innerHTML = `<strong>O que aconteceu:</strong> ao alterar o <strong>Bloco #${brokenAt + 1}</strong>, o Hash mudou e deixou de bater com o selo salvo nos blocos seguintes. A rede rejeita essa cópia automaticamente.`;
+        status.className = 'status-pill invalid';
+        status.innerHTML = `${ICON_X}<span>Fraude no Bloco #${brokenAt + 1}</span>`;
+        explain.innerHTML = `Ao alterar o <strong>Bloco #${brokenAt + 1}</strong>, o Hash mudou e deixou de coincidir com o selo salvo nos blocos seguintes. A rede rejeita essa cópia automaticamente.`;
       }
     }
-
     inputs.forEach((inp) => inp.addEventListener('input', updateChain));
-    document.getElementById('btn-tamper').addEventListener('click', () => {
-      inputs[0].value = 'Ana pagou 500 BTC para Mim';
-      updateChain();
-    });
-    document.getElementById('btn-restore').addEventListener('click', () => {
-      inputs.forEach((inp, i) => { inp.value = originalData[i]; });
-      updateChain();
-    });
+    document.getElementById('btn-tamper').addEventListener('click', () => { inputs[0].value = 'Ana pagou 500 BTC para Mim'; updateChain(); });
+    document.getElementById('btn-restore').addEventListener('click', () => { inputs.forEach((inp, i) => { inp.value = originalData[i]; }); updateChain(); });
     updateChain();
 
-    // =========================================================================
-    // 6. Chapter 3: Mining Simulator
-    // =========================================================================
+    // 6. Mining Simulator
     let difficulty = 2, nonce = 0, tries = 0, autoTimer = null, autoStartMs = 0;
     const blockPayload = 'Bloco #880.001 | Ana->Beto 0,5 BTC | Nonce=';
     const hashBox = document.getElementById('miner-hash');
@@ -2955,12 +2427,11 @@
       oledDot.classList.remove('running');
       btnAuto.textContent = 'Ligar minerador automático';
       btnAuto.classList.add('btn-aqua');
-      btnAuto.classList.remove('btn-sun');
+      btnAuto.classList.remove('btn-gold');
     }
 
     function renderAttempt(h, isWin) {
-      const cls = isWin ? 'prefix-ok' : 'prefix-bad';
-      hashBox.innerHTML = `<span class="${cls}">${h.slice(0, difficulty)}</span>${h.slice(difficulty)}`;
+      hashBox.innerHTML = `<span class="${isWin ? 'zero-ok' : 'zero-bad'}">${h.slice(0, difficulty)}</span>${h.slice(difficulty)}`;
       statNonce.textContent = nonce.toLocaleString('pt-BR');
       statTries.textContent = tries.toLocaleString('pt-BR');
     }
@@ -2971,8 +2442,7 @@
         nonce++; tries++;
         const h = sha256(blockPayload + nonce);
         if (h.startsWith(target)) {
-          stopAuto();
-          renderAttempt(h, true);
+          stopAuto(); renderAttempt(h, true);
           winNonce.textContent = nonce.toLocaleString('pt-BR');
           winTries.textContent = tries.toLocaleString('pt-BR');
           winBanner.classList.remove('hidden');
@@ -2988,13 +2458,10 @@
     }
 
     function resetMiner() {
-      stopAuto();
-      nonce = 0; tries = 0; autoStartMs = 0;
-      statNonce.textContent = '0';
-      statTries.textContent = '0';
-      statRate.textContent = '0 /s';
+      stopAuto(); nonce = 0; tries = 0; autoStartMs = 0;
+      statNonce.textContent = '0'; statTries.textContent = '0'; statRate.textContent = '0 /s';
       winBanner.classList.add('hidden');
-      hashBox.textContent = 'Pressione "Tentar 1 vez" ou "Ligar minerador" para sortear o primeiro Nonce.';
+      hashBox.textContent = 'Toque em "Tentar 1 vez" ou "Ligar minerador" para sortear o primeiro Nonce.';
     }
 
     document.querySelectorAll('.diff-btn').forEach((btn) => {
@@ -3007,11 +2474,7 @@
       });
     });
 
-    document.getElementById('btn-mine-one').addEventListener('click', () => {
-      winBanner.classList.add('hidden');
-      mineStep(1);
-    });
-
+    document.getElementById('btn-mine-one').addEventListener('click', () => { winBanner.classList.add('hidden'); mineStep(1); });
     btnAuto.addEventListener('click', () => {
       if (autoTimer) { stopAuto(); return; }
       winBanner.classList.add('hidden');
@@ -3019,31 +2482,20 @@
       oledDot.classList.add('running');
       btnAuto.textContent = 'Pausar minerador';
       btnAuto.classList.remove('btn-aqua');
-      btnAuto.classList.add('btn-sun');
+      btnAuto.classList.add('btn-gold');
       const batch = difficulty === 3 ? 35 : difficulty === 2 ? 12 : 4;
       autoTimer = setInterval(() => mineStep(batch), 45);
     });
-
     document.getElementById('btn-mine-reset').addEventListener('click', resetMiner);
 
-    // =========================================================================
-    // 7. Chapter 5: Tutorial Solo vs AI Tabs + Copy Prompt Buttons
-    // =========================================================================
-    const tabSolo = document.getElementById('tab-solo');
-    const tabAi = document.getElementById('tab-ai');
-    const paneSolo = document.getElementById('pane-solo');
-    const paneAi = document.getElementById('pane-ai');
-
-    function setInstallMode(isAi) {
-      tabSolo.classList.toggle('active', !isAi);
-      tabAi.classList.toggle('active', isAi);
-      tabSolo.setAttribute('aria-selected', String(!isAi));
-      tabAi.setAttribute('aria-selected', String(isAi));
-      paneSolo.classList.toggle('hidden', isAi);
-      paneAi.classList.toggle('hidden', !isAi);
+    // 7. Copy AI prompts
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
     }
-    tabSolo.addEventListener('click', () => setInstallMode(false));
-    tabAi.addEventListener('click', () => setInstallMode(true));
 
     document.querySelectorAll('.copy-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -3051,65 +2503,32 @@
         if (!el) return;
         const text = el.textContent;
         const done = () => {
-          btn.classList.add('copied');
-          btn.textContent = 'Copiado!';
-          setTimeout(() => {
-            btn.classList.remove('copied');
-            btn.textContent = 'Copiar prompt';
-          }, 1800);
+          btn.classList.add('copied'); btn.textContent = 'Copiado';
+          setTimeout(() => { btn.classList.remove('copied'); btn.textContent = 'Copiar'; }, 1800);
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(() => {
-            fallbackCopy(text); done();
-          });
-        } else {
-          fallbackCopy(text); done();
-        }
+          navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
       });
     });
 
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-    }
-
-    // =========================================================================
-    // 8. Chapter 6: Quiz
-    // =========================================================================
+    // 8. Quiz
     const quizData = [
       {
         q: '1. Qual é a quantidade máxima de Bitcoins que vão existir?',
-        options: [
-          'Infinita — governos podem emitir quando quiserem',
-          '21 milhões de Bitcoins',
-          '1 bilhão de Bitcoins'
-        ],
+        options: ['Infinita — governos podem emitir quando quiserem', '21 milhões de Bitcoins', '1 bilhão de Bitcoins'],
         correct: 1,
         explanation: 'O protocolo trava a oferta máxima em 21 milhões de BTC, garantindo escassez digital.'
       },
       {
-        q: '2. O que acontece se alguém alterar uma transação em um bloco antigo da Blockchain?',
-        options: [
-          'A mudança passa despercebida',
-          'Um banco central corrige no dia seguinte',
-          'O Hash muda e quebra a ligação com os blocos seguintes'
-        ],
+        q: '2. O que acontece se alguém alterar um bloco antigo da Blockchain?',
+        options: ['A mudança passa despercebida', 'Um banco central corrige no dia seguinte', 'O Hash muda e quebra a ligação com os blocos seguintes'],
         correct: 2,
         explanation: 'Qualquer alteração muda o Hash e faz milhares de computadores rejeitarem a cópia adulterada.'
       },
       {
         q: '3. O que o NerdMiner (ESP32-S3) realmente faz ligado na tomada?',
-        options: [
-          'Participa de uma loteria solo educativa testando hashes na rede Bitcoin',
-          'Gera 1 Bitcoin inteiro garantido por semana',
-          'Substitui o roteador Wi-Fi da casa'
-        ],
+        options: ['Participa de uma loteria solo educativa testando hashes na rede Bitcoin', 'Gera 1 Bitcoin inteiro garantido por semana', 'Substitui o roteador Wi-Fi da casa'],
         correct: 0,
         explanation: 'Ele consome cerca de 1 W e serve para aprender na prática e concorrer ao bloco solo como hobby.'
       }
@@ -3124,30 +2543,23 @@
       const answered = Object.keys(answers).length;
       const right = Object.values(answers).filter(Boolean).length;
       scoreText.textContent = `Pontuação: ${right} / ${quizData.length}`;
-      if (answered < quizData.length) {
-        scoreMsg.textContent = `Falta(m) ${quizData.length - answered} pergunta(s) para concluir.`;
-      } else if (right === 3) {
-        scoreMsg.textContent = 'Excelente — você dominou os fundamentos do Bitcoin.';
-      } else if (right === 2) {
-        scoreMsg.textContent = 'Muito bom. Vale revisar a explicação da questão que ficou em dúvida.';
-      } else {
-        scoreMsg.textContent = 'Explore novamente os simuladores acima e tente outra vez.';
-      }
+      if (answered < quizData.length) scoreMsg.textContent = `Falta(m) ${quizData.length - answered} pergunta(s) para concluir.`;
+      else if (right === 3) scoreMsg.textContent = 'Excelente — você dominou os fundamentos.';
+      else if (right === 2) scoreMsg.textContent = 'Muito bom. Vale revisar a explicação da questão restante.';
+      else scoreMsg.textContent = 'Explore novamente os simuladores acima e tente outra vez.';
     }
 
     function renderQuiz() {
-      answers = {};
-      quizContainer.innerHTML = '';
+      answers = {}; quizContainer.innerHTML = '';
       quizData.forEach((item, qIdx) => {
         const card = document.createElement('div');
-        card.className = 'quiz-item';
-        card.innerHTML = `<p class="quiz-q">${item.q}</p><div class="quiz-options"></div><div class="quiz-feedback hidden"></div>`;
+        card.className = 'quiz-tile';
+        card.innerHTML = `<p class="quiz-q">${item.q}</p><div class="quiz-options"></div><div class="quiz-fb hidden"></div>`;
         const optsDiv = card.querySelector('.quiz-options');
-        const fbDiv = card.querySelector('.quiz-feedback');
+        const fbDiv = card.querySelector('.quiz-fb');
         item.options.forEach((optText, oIdx) => {
           const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'quiz-opt';
+          btn.type = 'button'; btn.className = 'quiz-opt';
           btn.innerHTML = `<span>${optText}</span>`;
           btn.addEventListener('click', () => {
             if (qIdx in answers) return;
@@ -3158,7 +2570,7 @@
               if (idx === item.correct) { b.classList.add('correct'); b.insertAdjacentHTML('beforeend', ICON_CHECK); }
               else if (idx === oIdx && !isRight) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend', ICON_X); }
             });
-            fbDiv.className = `quiz-feedback ${isRight ? 'ok' : 'bad'}`;
+            fbDiv.className = `quiz-fb ${isRight ? 'ok' : 'bad'}`;
             fbDiv.innerHTML = `${isRight ? ICON_CHECK : ICON_X}<span>${item.explanation}</span>`;
             updateQuizScore();
           });
