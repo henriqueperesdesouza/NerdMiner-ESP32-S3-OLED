@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <style>
     /* ========================================================================
        Design System — Apple / Awwwards Clean Tonal Bento
@@ -209,9 +208,9 @@
       transform: translateY(0) scale(1);
     }
 
-    /* Apple-style centered hero + seamless borderless Three.js 3D sculpture */
+    /* Apple-style centered hero + clean editorial photography */
     .hero {
-      padding: 76px 0 36px;
+      padding: 76px 0 64px;
       text-align: center;
       background:
         radial-gradient(60% 55% at 50% 68%, rgba(20, 184, 166, 0.09), transparent 72%),
@@ -247,29 +246,77 @@
       margin-bottom: 12px;
     }
 
-    /* Seamless 3D Sculpture — zero frame, zero HUD clutter */
-    .hero-3d-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 1080px;
-      height: 360px;
-      margin: 8px auto 0;
+    /* Editorial Photography — Apple Newsroom / Awwwards framing */
+    .hero-media {
+      max-width: 980px;
+      margin: 36px auto 0;
     }
 
-    #hero-canvas {
-      display: block;
+    .hero-media-frame {
+      border-radius: var(--r-bento);
+      overflow: hidden;
+      background: var(--tile);
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 28px 60px -34px rgba(15, 23, 42, 0.28);
+    }
+
+    .hero-media-frame img {
       width: 100%;
       height: 100%;
-      cursor: grab;
+      object-fit: cover;
+      display: block;
+      transition: transform 700ms var(--ease-spring);
     }
 
-    #hero-canvas:active { cursor: grabbing; }
+    .hero-media-frame:hover img { transform: scale(1.02); }
 
-    .hero-hint {
-      font-size: 0.78rem;
+    .hero-caption {
+      margin: 14px auto 0;
+      font-size: 0.84rem;
       color: var(--ink-3);
-      margin-top: -6px;
       letter-spacing: -0.01em;
+    }
+
+    .section-split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+      margin-bottom: 44px;
+    }
+
+    .section-split .section-head {
+      margin-bottom: 0;
+    }
+
+    .editorial-figure {
+      margin: 0;
+    }
+
+    .editorial-frame {
+      border-radius: var(--r-bento);
+      overflow: hidden;
+      background: var(--tile);
+      aspect-ratio: 4 / 3;
+      box-shadow: 0 22px 48px -30px rgba(15, 23, 42, 0.22);
+    }
+
+    .editorial-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 700ms var(--ease-spring);
+    }
+
+    .editorial-frame:hover img { transform: scale(1.025); }
+
+    .editorial-caption {
+      margin-top: 10px;
+      font-size: 0.81rem;
+      color: var(--ink-3);
+      line-height: 1.45;
+      padding: 0 4px;
     }
 
     /* Full-pill buttons (Apple / X style) */
@@ -1393,6 +1440,7 @@
     @media (max-width: 980px) {
       .buy-grid, .tips-4 { grid-template-columns: repeat(2, 1fr); }
       .bento-3, .miner-grid, .wire-grid, .cta-grid { grid-template-columns: 1fr; }
+      .section-split { grid-template-columns: 1fr; gap: 24px; margin-bottom: 32px; }
       .chain-grid { grid-template-columns: 1fr; gap: 8px; }
       .chain-link { height: 26px; transform: rotate(90deg); }
       .chain-link.broken { transform: rotate(90deg) scale(1.1); }
@@ -1400,8 +1448,8 @@
 
     @media (max-width: 640px) {
       .section { padding: 64px 0; }
-      .hero { padding: 52px 0 24px; }
-      .hero-3d-wrap { height: 270px; }
+      .hero { padding: 52px 0 36px; }
+      .hero-media { margin-top: 28px; }
       .nav-inner { padding: 0 14px; gap: 10px; }
       .brand-name { display: none; }
       .container { padding: 0 16px; }
@@ -1439,7 +1487,7 @@
     </div>
   </nav>
 
-  <!-- HERO: Apple-clean centered layout + seamless borderless Three.js 3D sculpture -->
+  <!-- HERO: Apple-clean centered layout + real editorial photography -->
   <header class="hero" id="topo">
     <div class="container">
       <h1>Entenda o Bitcoin.</h1>
@@ -1450,12 +1498,13 @@
         <a href="#bitcoin" class="btn btn-dark">Começar agora</a>
         <a href="#tutorial" class="btn btn-tonal">Montar meu NerdMiner</a>
       </div>
+      <figure class="hero-media">
+        <div class="hero-media-frame">
+          <img src="images/hero-p2p.jpg" alt="Pessoa realizando pagamento digital direto pelo celular" width="1400" height="788" loading="eager" decoding="async" />
+        </div>
+        <figcaption class="hero-caption">Valor enviado direto pelo celular — sem depender de um banco intermediário.</figcaption>
+      </figure>
     </div>
-
-    <div class="hero-3d-wrap" aria-label="Escultura 3D interativa da rede Bitcoin">
-      <canvas id="hero-canvas"></canvas>
-    </div>
-    <div class="hero-hint">Interativo em 3D — mova o cursor</div>
   </header>
 
   <main>
@@ -1598,11 +1647,19 @@
     <!-- BLOCKCHAIN -->
     <section class="section section-soft reveal" id="blockchain">
       <div class="container">
-        <div class="section-head">
-          <h2>Blockchain. <span class="muted">A corrente impossível de rasurar.</span></h2>
-          <p>
-            Cada página de transações (<strong>bloco</strong>) ganha uma impressão digital única (<strong>Hash SHA-256</strong>) que é copiada dentro da página seguinte. Altere uma vírgula e a corrente quebra na hora.
-          </p>
+        <div class="section-split">
+          <div class="section-head">
+            <h2>Blockchain. <span class="muted">A corrente impossível de rasurar.</span></h2>
+            <p>
+              Cada página de transações (<strong>bloco</strong>) ganha uma impressão digital única (<strong>Hash SHA-256</strong>) que é copiada dentro da página seguinte. Altere uma vírgula e a corrente quebra na hora.
+            </p>
+          </div>
+          <figure class="editorial-figure">
+            <div class="editorial-frame">
+              <img src="images/blockchain-team.jpg" alt="Pessoas colaborando em volta de uma mesa com notebooks abertos" width="1000" height="750" loading="lazy" decoding="async" />
+            </div>
+            <figcaption class="editorial-caption">Assim como uma equipe conferindo a mesma planilha, milhares de computadores mantêm cópias idênticas da Blockchain.</figcaption>
+          </figure>
         </div>
 
         <div class="bento">
@@ -1690,11 +1747,19 @@
     <!-- MINERAÇÃO -->
     <section class="section reveal" id="mineracao">
       <div class="container">
-        <div class="section-head">
-          <h2>Mineração. <span class="muted">Um sorteio a cada dez minutos.</span></h2>
-          <p>
-            Não é prova difícil de matemática. Mineradores testam números aleatórios (<strong>Nonce</strong>) até gerar um Hash <strong>SHA-256</strong> começando com a quantidade exigida de zeros.
-          </p>
+        <div class="section-split">
+          <div class="section-head">
+            <h2>Mineração. <span class="muted">Um sorteio a cada dez minutos.</span></h2>
+            <p>
+              Não é prova difícil de matemática. Mineradores testam números aleatórios (<strong>Nonce</strong>) até gerar um Hash <strong>SHA-256</strong> começando com a quantidade exigida de zeros.
+            </p>
+          </div>
+          <figure class="editorial-figure">
+            <div class="editorial-frame">
+              <img src="images/mining-servers.jpg" alt="Racks de servidores em data center com cabos organizados" width="1000" height="750" loading="lazy" decoding="async" />
+            </div>
+            <figcaption class="editorial-caption">Galpões cheios de servidores competem 24h por dia para encontrar o próximo bloco — exatamente como o simulador abaixo.</figcaption>
+          </figure>
         </div>
 
         <div class="pro-card">
@@ -1813,11 +1878,19 @@
     <!-- TUTORIAL PRÁTICO -->
     <section class="section reveal" id="tutorial">
       <div class="container">
-        <div class="section-head">
-          <h2>Monte o seu. <span class="muted">Do zero, sem erro.</span></h2>
-          <p>
-            O que comprar, como ligar no PC e como gravar o firmware — sozinho em 2 minutos ou pedindo ajuda para uma IA com prompts prontos.
-          </p>
+        <div class="section-split">
+          <div class="section-head">
+            <h2>Monte o seu. <span class="muted">Do zero, sem erro.</span></h2>
+            <p>
+              O que comprar, como ligar no PC e como gravar o firmware — sozinho em 2 minutos ou pedindo ajuda para uma IA com prompts prontos.
+            </p>
+          </div>
+          <figure class="editorial-figure">
+            <div class="editorial-frame">
+              <img src="images/diy-nerdminer.jpg" alt="Microcontrolador conectado em protoboard com fios jumper e pequena tela exibindo gráfico" width="1000" height="750" loading="lazy" decoding="async" />
+            </div>
+            <figcaption class="editorial-caption">Montagem prática na bancada: placa ESP32-S3, tela OLED de 0,96" e quatro fios.</figcaption>
+          </figure>
         </div>
 
         <!-- 1. O que comprar -->
@@ -2002,7 +2075,7 @@
   <footer>
     <div class="footer-inner">
       <span><a href="https://github.com/henriqueperesdesouza/NerdMiner-ESP32-S3-OLED" target="_blank" rel="noopener noreferrer">NerdMiner-ESP32-S3-OLED</a></span>
-      <span>Feito por <a href="https://github.com/henriqueperesdesouza" target="_blank" rel="noopener noreferrer">henriqueperesdesouza</a></span>
+      <span>Feito por <a href="https://github.com/henriqueperesdesouza" target="_blank" rel="noopener noreferrer">henriqueperesdesouza</a> · Fotos: Unsplash</span>
     </div>
   </footer>
 
@@ -2041,210 +2114,7 @@
       reveals.forEach((el) => el.classList.add('visible'));
     }
 
-    // 2. Seamless Three.js 3D Sculpture on Light Canvas
-    function initHero3D() {
-      const canvas = document.getElementById('hero-canvas');
-      const wrap = canvas.parentElement;
-      if (!canvas || !wrap) return;
-      if (typeof THREE === 'undefined') { initHero2DFallback(canvas, wrap); return; }
-
-      let renderer;
-      try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      } catch (e) { initHero2DFallback(canvas, wrap); return; }
-
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setClearColor(0x000000, 0);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-      camera.position.set(0, 0.45, 7.6);
-
-      const root = new THREE.Group();
-      scene.add(root);
-
-      // Studio lighting calibrated for pure white backdrop
-      scene.add(new THREE.AmbientLight(0xffffff, 1.35));
-      const key = new THREE.DirectionalLight(0xffffff, 1.5);
-      key.position.set(5, 7, 6);
-      scene.add(key);
-      const rimAqua = new THREE.PointLight(0x14b8a6, 2.2, 22);
-      rimAqua.position.set(-4, -1, 4);
-      scene.add(rimAqua);
-      const rimBlue = new THREE.PointLight(0x0ea5e9, 2.0, 22);
-      rimBlue.position.set(4, 2, -2);
-      scene.add(rimBlue);
-
-      // Brushed-gold sculptural ring + faceted crystal core (the touch of yellow)
-      const goldMat = new THREE.MeshStandardMaterial({
-        color: 0xf5b700,
-        roughness: 0.24,
-        metalness: 0.68
-      });
-      const ringCore = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.20, 28, 84), goldMat);
-      ringCore.rotation.x = 0.25;
-      root.add(ringCore);
-
-      const gemCore = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.46, 0),
-        new THREE.MeshPhysicalMaterial({
-          color: 0xfde047,
-          roughness: 0.12,
-          metalness: 0.2,
-          clearcoat: 1.0,
-          flatShading: true
-        })
-      );
-      root.add(gemCore);
-
-      // Slender orbital glass rings
-      const orbitA = new THREE.Mesh(
-        new THREE.TorusGeometry(2.15, 0.014, 10, 110),
-        new THREE.MeshBasicMaterial({ color: 0x0d9488, transparent: true, opacity: 0.34 })
-      );
-      orbitA.rotation.x = Math.PI * 0.43;
-      orbitA.rotation.y = 0.18;
-      root.add(orbitA);
-
-      const orbitB = new THREE.Mesh(
-        new THREE.TorusGeometry(2.65, 0.011, 10, 110),
-        new THREE.MeshBasicMaterial({ color: 0x0071e3, transparent: true, opacity: 0.22 })
-      );
-      orbitB.rotation.x = -Math.PI * 0.38;
-      orbitB.rotation.z = -0.25;
-      root.add(orbitB);
-
-      // 4 frosted aqua & sky-blue translucent 3D blocks
-      const cubeGeo = new THREE.BoxGeometry(0.62, 0.62, 0.62);
-      const edgeGeo = new THREE.EdgesGeometry(cubeGeo);
-      const colors = [0x14b8a6, 0x0ea5e9, 0x0d9488, 0x38bdf8];
-      const blocks = colors.map((col, i) => {
-        const g = new THREE.Group();
-        const mesh = new THREE.Mesh(
-          cubeGeo,
-          new THREE.MeshPhysicalMaterial({
-            color: col,
-            transparent: true,
-            opacity: 0.48,
-            roughness: 0.14,
-            metalness: 0.05,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.1
-          })
-        );
-        const edges = new THREE.LineSegments(
-          edgeGeo,
-          new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 })
-        );
-        g.add(mesh, edges);
-        root.add(g);
-        return {
-          g,
-          angle: (i * Math.PI * 2) / colors.length,
-          radius: i % 2 === 0 ? 2.15 : 2.65,
-          speed: i % 2 === 0 ? 0.36 : -0.26,
-          yAmp: i % 2 === 0 ? 0.55 : 0.9
-        };
-      });
-
-      // Subtle floating spheres
-      const dotMatAqua = new THREE.MeshBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.55 });
-      const dotMatBlue = new THREE.MeshBasicMaterial({ color: 0x0071e3, transparent: true, opacity: 0.45 });
-      const dotGeo = new THREE.SphereGeometry(0.055, 16, 16);
-      const dots = Array.from({ length: 14 }, (_, i) => {
-        const m = new THREE.Mesh(dotGeo, i % 2 === 0 ? dotMatAqua : dotMatBlue);
-        const r = 1.6 + Math.random() * 1.9;
-        const a = Math.random() * Math.PI * 2;
-        const y = (Math.random() - 0.5) * 2.1;
-        m.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
-        root.add(m);
-        return { m, baseY: y, phase: Math.random() * Math.PI * 2 };
-      });
-
-      function resize() {
-        const w = wrap.clientWidth;
-        const h = wrap.clientHeight;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / Math.max(1, h);
-        camera.updateProjectionMatrix();
-      }
-      resize();
-      window.addEventListener('resize', resize);
-
-      let tx = 0, ty = 0, px = 0, py = 0;
-      wrap.addEventListener('pointermove', (e) => {
-        const r = wrap.getBoundingClientRect();
-        tx = ((e.clientX - r.left) / r.width - 0.5) * 0.55;
-        ty = ((e.clientY - r.top) / r.height - 0.5) * 0.38;
-      });
-      wrap.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
-
-      let inView = true;
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; }, { threshold: 0 }).observe(wrap);
-      }
-
-      const clock = new THREE.Clock();
-      function frame(t) {
-        ringCore.rotation.y = t * 0.35;
-        ringCore.rotation.z = Math.sin(t * 0.3) * 0.14;
-        gemCore.rotation.y = -t * 0.6;
-        gemCore.rotation.x = t * 0.4;
-        orbitA.rotation.z = t * 0.08;
-        orbitB.rotation.y = -t * 0.07;
-
-        blocks.forEach((b, i) => {
-          const a = b.angle + t * b.speed;
-          b.g.position.set(Math.cos(a) * b.radius, Math.sin(a * 1.1) * b.yAmp, Math.sin(a) * b.radius);
-          b.g.rotation.x = t * 0.45 + i;
-          b.g.rotation.y = t * 0.55 + i;
-        });
-
-        dots.forEach((d) => {
-          d.m.position.y = d.baseY + Math.sin(t * 0.9 + d.phase) * 0.14;
-        });
-
-        px += (tx - px) * 0.05;
-        py += (ty - py) * 0.05;
-        root.rotation.y = px;
-        root.rotation.x = py;
-        renderer.render(scene, camera);
-      }
-
-      frame(1.4);
-      if (prefersReduced) return;
-      (function loop() {
-        requestAnimationFrame(loop);
-        if (inView) frame(clock.getElapsedTime());
-      })();
-    }
-
-    function initHero2DFallback(canvas, wrap) {
-      const ctx = canvas.getContext('2d');
-      function draw(t) {
-        const w = (canvas.width = wrap.clientWidth * 2);
-        const h = (canvas.height = wrap.clientHeight * 2);
-        ctx.clearRect(0, 0, w, h);
-        const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
-        ctx.strokeStyle = 'rgba(13,148,136,0.3)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.5, r * 0.55, 0.25, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = '#F5B700'; ctx.lineWidth = 14;
-        ctx.beginPath(); ctx.arc(cx, cy, r * 0.38, 0, Math.PI * 2); ctx.stroke();
-        for (let i = 0; i < 4; i++) {
-          const a = t * 0.0006 + (i * Math.PI) / 2;
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(20,184,166,0.65)' : 'rgba(14,165,233,0.65)';
-          ctx.fillRect(cx + Math.cos(a) * r * 1.5 - 16, cy + Math.sin(a) * r * 0.55 - 16, 32, 32);
-        }
-        if (!prefersReduced) requestAnimationFrame(draw);
-      }
-      requestAnimationFrame(draw);
-    }
-
-    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initHero3D);
-    else setTimeout(initHero3D, 0);
-
-    // 3. Pure-JS synchronous SHA-256
+    // 2. Pure-JS synchronous SHA-256
     function sha256(ascii) {
       function rightRotate(value, amount) {
         return (value >>> amount) | (value << (32 - amount));

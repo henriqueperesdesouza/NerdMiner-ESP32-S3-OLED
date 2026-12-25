@@ -24,7 +24,7 @@ Quer entender (ou explicar para amigos e família) o que é **Bitcoin**, **Block
 
 👉 **[Abrir Infográfico Interativo ("Bitcoin para Leigos")](https://henriqueperesdesouza.github.io/NerdMiner-ESP32-S3-OLED/)**
 
-> **O que tem lá:** cena **3D interativa com Three.js**, diagrama *Banco vs Bitcoin*, conversor de Satoshis, **Blockchain editável** para tentar fraudar um bloco ao vivo, **Simulador de Mineração SHA-256**, linha do tempo do *Halving*, comparativo *ASIC vs NerdMiner*, **tutorial prático completo** (o que comprar, como conectar no PC, como gravar sozinho ou pedir para uma IA com prompts prontos) e quiz rápido. Também funciona offline abrindo [`docs/index.html`](docs/index.html) no navegador.
+> **O que tem lá:** **fotografias editoriais**, diagrama *Banco vs Bitcoin*, conversor de Satoshis, **Blockchain editável** para tentar fraudar um bloco ao vivo, **Simulador de Mineração SHA-256**, linha do tempo do *Halving*, comparativo *ASIC vs NerdMiner*, **tutorial prático completo** (o que comprar, como conectar no PC, como gravar sozinho ou pedir para uma IA com prompts prontos) e quiz rápido. Também funciona offline abrindo [`docs/index.html`](docs/index.html) no navegador.
 
 ```mermaid
 flowchart LR
