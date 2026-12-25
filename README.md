@@ -18,6 +18,25 @@ Adaptação do projeto open-source [BitMaker-hub/NerdMiner_v2](https://github.co
 
 ---
 
+## 🎓 Bitcoin para Leigos — Infográfico Interativo
+
+Quer entender (ou explicar para amigos e família) o que é **Bitcoin**, **Blockchain**, **mineração** e como o NerdMiner funciona — tudo em linguagem simples, visual e interativa?
+
+👉 **[Abrir Infográfico Interativo ("Bitcoin para Leigos")](https://henriqueperesdesouza.github.io/NerdMiner-ESP32-S3-OLED/)**
+
+> **O que tem lá:** diagrama interativo *Banco vs Bitcoin*, conversor de Satoshis, **Blockchain editável** para tentar fraudar um bloco ao vivo, **Simulador de Mineração SHA-256**, linha do tempo do *Halving*, comparativo *ASIC vs NerdMiner* e quiz rápido. Também funciona 100% offline abrindo [`docs/index.html`](docs/index.html) no navegador.
+
+```mermaid
+flowchart LR
+  A["Carteira (bc1q...)"] --> B["Transação digital"]
+  B --> C["Bloco com Hash (carimbo)"]
+  C --> D["Mineração (sorteio do Nonce)"]
+  D --> E["Bloco lacrado na Blockchain"]
+  E --> F["Recompensa (3,125 BTC + taxas)"]
+```
+
+---
+
 ## 📦 Case de Papelão DIY (Planejador Interativo)
 
 Não tem impressora 3D? Use o planejador interativo criado para este projeto para projetar e montar uma caixa de papelão sob medida para o seu NerdMiner:
@@ -168,6 +187,7 @@ Se ainda não tiver uma carteira própria:
 - [`src/drivers/devices/esp32S3Oled.h`](src/drivers/devices/esp32S3Oled.h) — definição de pinos (`SDA_PIN 8`, `SCL_PIN 15`, `PIN_BUTTON_1 0`) e driver `OLED_SSD1306_128X64_DISPLAY`
 - [`src/drivers/displays/ssd1306DisplayDriver.cpp`](src/drivers/displays/ssd1306DisplayDriver.cpp) — driver `SW_I2C`, rotação `180°` (`U8G2_R2`) e alternância automática `40s / 10s`
 - [`bin/ESP32-S3-N16R8-OLED/`](bin/ESP32-S3-N16R8-OLED/) — binários compilados prontos (`factory_0x0000.bin` e `firmware_0x10000.bin`)
+- [`docs/index.html`](docs/index.html) — infográfico interativo **"Bitcoin para Leigos"** (pronto para GitHub Pages)
 - [`README_ORIGINAL.md`](README_ORIGINAL.md) — README original do repositório base
 
 ---
